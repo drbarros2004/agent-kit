@@ -1,0 +1,24 @@
+# agent-kit
+
+My private skills and agent tools for Claude Code.
+
+## Skills
+
+| Skill | What it does |
+|---|---|
+| `explain-diff-html` | Rich HTML explanation of a code change: background, intuition, code walkthrough, quiz. |
+| `explain-diff-html-ink` | Same explanation, published as a Claude Artifact you can write on with a pen (S Pen / stylus). Annotations are saved in the artifact. Depends on `explain-diff-html`. |
+
+## Install
+
+Link each skill into Claude Code's skills folder, so edits here are live:
+
+```bash
+for s in skills/*/; do ln -sfn "$PWD/$s" ~/.claude/skills/"$(basename "$s")"; done
+```
+
+`explain-diff-html` needs its Node dependencies (syntax highlighting and math):
+
+```bash
+(cd skills/explain-diff-html && npm install)
+```
