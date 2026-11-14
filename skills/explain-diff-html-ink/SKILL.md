@@ -19,7 +19,8 @@ description: Like explain-diff-html, but publishes the explanation as a Claude A
 4. Tell the user: the ✎ button turns the pen on/off; with it on, the pen (or mouse)
    draws and fingers still scroll; holding the pen still for half a second at the end of a
    stroke turns it into a straight line; the toolbar has colors, highlighter, three
-   thicknesses, eraser, undo, and hide.
+   thicknesses, eraser, undo, hide, and erase-all (🗑: tap twice within 3 s; the first tap
+   turns it red), for strokes that drifted after a reflow.
 
 To read the user's annotations later, use `ArtifactData` `list` on collection `ink`. Each
 doc is `{pts: [x, y, ...], k: color slot 0-3, w: width, o: opacity, t: timestamp}`, with

@@ -186,6 +186,7 @@
 .ink-bar button{all:unset;cursor:pointer;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--fg,#222);font-size:18px}
 .ink-bar button[aria-pressed=true]{background:var(--border,#ddd)}
 .ink-bar button:focus-visible{outline:2px solid var(--accent,#36f)}
+.ink-bar button.armed{background:#d1242f;color:#fff}
 .ink-bar .sw{width:18px;height:18px;border-radius:50%}
 .ink-bar.off>:not(.ink-main){display:none}
 .ink-msg{position:fixed;right:12px;bottom:64px;z-index:100;padding:6px 10px;border-radius:8px;background:var(--fg,#222);color:var(--bg,#fff);font:13px system-ui;display:none}
@@ -210,6 +211,26 @@
     strokes = strokes.filter((s) => s.id !== id); render(); store.remove(id).catch(() => flash('Não desfez'));
   });
   const eye = btn('👁', 'Mostrar/ocultar anotações', () => { visible = !visible; svg.style.display = visible ? '' : 'none'; sync(); });
+  // Erase everything (for strokes that drifted after a reflow). The first tap arms the
+  // button (it turns red); a second tap within 3 s erases. No dialog.
+  let armed = null;
+  const disarm = () => { clearTimeout(armed); armed = null; wipe.classList.remove('armed'); };
+  const wipe = btn('🗑', 'Apagar tudo (toque duas vezes)', () => {
+    if (!armed) {
+      armed = setTimeout(disarm, 3000);
+      wipe.classList.add('armed');
+      flash('Toque de novo para apagar tudo');
+      return;
+    }
+    disarm();
+    // Strokes still being saved (tmp ids) have no stored copy to remove yet.
+    const gone = strokes.filter((s) => !String(s.id).startsWith('tmp'));
+    strokes = strokes.filter((s) => String(s.id).startsWith('tmp'));
+    mine = [];
+    render();
+    gone.forEach((s) => store.remove(s.id).catch(() => flash('Não apagou tudo')));
+    flash('Anotações apagadas');
+  });
   function sync() {
     bar.classList.toggle('off', !on);
     main.setAttribute('aria-pressed', on);
