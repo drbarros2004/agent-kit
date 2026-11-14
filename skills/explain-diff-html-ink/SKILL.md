@@ -18,9 +18,13 @@ description: Like explain-diff-html, but publishes the explanation as a Claude A
    omit `capabilities` so the stored ones carry over; the strokes are kept.
 4. Tell the user: the ✎ button turns the pen on/off; with it on, the pen (or mouse)
    draws and fingers still scroll; holding the pen still for half a second at the end of a
-   stroke turns it into a straight line; the toolbar has colors, highlighter, three
-   thicknesses, eraser, undo, hide, and erase-all (🗑: tap twice within 3 s; the first tap
-   turns it red), for strokes that drifted after a reflow.
+   stroke turns it into a straight line, or into an ellipse when the stroke ends near where
+   it started (for circling a term); the toolbar sits bottom-left (out of the right margin)
+   and does not follow pinch zoom (tried with visualViewport; it did not work in claude.ai);
+   it has colors, highlighter,
+   three thicknesses, eraser, lasso (⬚: circle strokes, then drag inside the dashed box to
+   move them, or tap ⌫ / press Delete to delete them), undo, hide, and erase-all
+   (🗑: tap twice within 3 s; the first tap turns it red).
 
 To read the user's annotations later, use `ArtifactData` `list` on collection `ink`. Each
 doc is `{pts: [x, y, ...], k: color slot 0-3, w: width, o: opacity, t: timestamp}`, with
