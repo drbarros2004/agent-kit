@@ -316,7 +316,11 @@
 
   // Click: on a note's text or block -> bring its card forward; on a highlight -> bar to turn it
   // into a note or remove it; on any other block -> bar to annotate the block (touch has no hover).
-  const openCard = (id) => { const c = cards.get(id); c.open = true; setActive(id); layout(); c.el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+  // A second click on the same note's text closes it again (on wide screens it just un-highlights).
+  const openCard = (id) => {
+    const c = cards.get(id);
+    if (!c.editing && (wide ? active === id : c.open)) { c.open = false; setActive(null); layout(); return; }
+    c.open = true; setActive(id); layout(); c.el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
   body.addEventListener('click', (e) => {
     if (ours(e.target) || !getSelection().isCollapsed) return;
     const p = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY)
