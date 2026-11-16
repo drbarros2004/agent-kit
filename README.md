@@ -8,6 +8,7 @@ My private skills and agent tools for Claude Code.
 |---|---|
 | `explain-diff-html` | Rich HTML explanation of a code change: background, intuition, code walkthrough, quiz. |
 | `explain-diff-html-ink` | Same explanation, published as a Claude Artifact you can write on with a pen (S Pen / stylus). Annotations are saved in the artifact. Depends on `explain-diff-html`. |
+| `explain-diff-html-notes` | Same explanation, published as a Claude Artifact you can comment on with post-it notes (LaTeX supported). Notes are saved in the artifact. Depends on `explain-diff-html`. |
 
 ## Install
 

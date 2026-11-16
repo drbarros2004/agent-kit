@@ -149,10 +149,15 @@ CSS = THEME_CSS + """
   pre.diff .ln.add::before { content: "+"; color: var(--syn-string); }
   pre.diff .ln.del { background: var(--diff-del-bg); }
   pre.diff .ln.del::before { content: "-"; color: var(--syn-interp); }
-  .theme-toggle { position: fixed; top: calc(env(safe-area-inset-top, 0px) + .8rem); right: calc(env(safe-area-inset-right, 0px) + .8rem);
-    font: .8rem sans-serif; padding: .35rem .7rem; border: 1px solid var(--border); border-radius: 6px;
-    background: var(--surface); color: var(--fg); cursor: pointer; }
-  .theme-toggle:hover { background: var(--hover); }
+  /* The switch sits at the top-right corner of the text column and scrolls away with the title. */
+  body { position: relative; }
+  h1 { padding-right: 2.6rem; }
+  .theme-toggle { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 1rem); right: 1rem; width: 32px; height: 32px;
+    padding: 0; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%;
+    background: var(--surface); color: var(--muted); cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.08);
+    transition: color .15s, background .15s; }
+  .theme-toggle svg { width: 16px; height: 16px; }
+  .theme-toggle:hover { color: var(--fg); background: var(--hover); }
   .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .callout { background: var(--callout-bg); border-left: 4px solid var(--accent); padding: .9rem 1.2rem;
     border-radius: 0 6px 6px 0; margin: 1.2rem 0; }
@@ -237,9 +242,12 @@ THEME_JS = """
 (function () {
   var root = document.documentElement, btn = document.querySelector('.theme-toggle');
   var osDark = window.matchMedia('(prefers-color-scheme: dark)');
+  var SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var SUN = SVG + '<circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg>';
+  var MOON = SVG + '<path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/></svg>';
   function isDark() { return root.dataset.theme ? root.dataset.theme === 'dark' : osDark.matches; }
   function label() {
-    btn.textContent = isDark() ? '\\u2600 Light' : '\\u263e Dark';
+    btn.innerHTML = isDark() ? SUN : MOON;
     btn.setAttribute('aria-label', isDark() ? 'Switch to light theme' : 'Switch to dark theme');
   }
   btn.addEventListener('click', function () {
