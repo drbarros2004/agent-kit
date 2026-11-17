@@ -381,7 +381,9 @@
   }
   function hideBar() { bar.hidden = true; ctx = null; }
 
-  const selRect = (r) => { const rs = r.getClientRects(); return rs[rs.length - 1] || r.getBoundingClientRect(); };
+  // Bar goes above the selection's first line (at its right end), so it never covers selected text;
+  // with no room above, it drops below the whole selection.
+  const selRect = (r) => { const b = r.getBoundingClientRect(), f = [...r.getClientRects()].find((x) => x.width) || b; return { top: f.top, right: f.right, bottom: b.bottom }; };
   function onSel() {
     const s = getSelection();
     if (!s.rangeCount || s.isCollapsed || ours(s.anchorNode) || ours(s.focusNode)) { if (ctx?.mode === 'sel') hideBar(); return; }
