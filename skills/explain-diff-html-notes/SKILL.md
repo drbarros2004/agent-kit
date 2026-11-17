@@ -16,13 +16,15 @@ description: Like explain-diff-html, but publishes the explanation as a Claude A
    `icon: "note"`. Notes are stored one document per note in the `notes` collection. On a
    republish to the same URL, omit `capabilities` so the stored ones carry over.
 4. Tell the user: select text and a small bar offers **Nota** (a post-it attached to it) or
-   **Destacar** (highlight only). Resting the mouse on a block (diagram box, figure, SVG,
-   code, table, callout, display formula), or tapping it, offers the same bar for the whole
+   **Destacar** (highlight only); with the bar up, the keys N and H do the same and Esc
+   closes it. Resting the mouse on a block (diagram box, figure, SVG, code, table, callout,
+   display formula), or tapping it, offers the same bar for the whole
    block: a note draws a dashed ring around it, a highlight a solid one. A note beats a
    highlight: a note over a highlight absorbs it, highlighting over a note is not offered,
    and clicking a highlight offers turning it into a note or removing it. In notes, LaTeX goes
-   in `$...$` / `\(...\)` and `$$...$$` / `\[...\]`, with a live preview; Ctrl/⌘+Enter or
-   clicking away saves, Esc cancels; click a note to edit it, ✕ twice to delete it. On wide
+   in `$...$` / `\(...\)` and `$$...$$` / `\[...\]`, with a live preview; Enter or
+   clicking away saves, Shift+Enter breaks the line, Esc cancels; click a note (or Tab to it
+   and press Enter) to edit it, ✕ twice to delete it. On wide
    screens notes sit in the right margin; on narrow ones a small round badge marks the line,
    and tapping it opens the note in a gap below the paragraph. The button bottom-left (note
    count) hides/shows everything. Copying page text (⌘/Ctrl+C) turns every formula in it into

@@ -35,7 +35,7 @@
   .nt-view:empty::before { content: 'Clique para escrever'; color: var(--muted); }
   .nt-view .katex, .nt-prev .katex { font-size: 1.08em; }
   .nt-view .katex-display, .nt-prev .katex-display { margin: .4em 0; overflow-x: auto; overflow-y: hidden; }
-  .nt-card textarea { width: 100%; box-sizing: border-box; min-height: 64px; resize: vertical; font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+  .nt-card textarea { width: 100%; box-sizing: border-box; min-height: 64px; resize: none; overflow: hidden; font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
     background: var(--surface); color: var(--fg); border: 1px solid var(--border); border-radius: 5px; padding: 6px 8px; }
   .nt-card textarea:focus { outline: 2px solid color-mix(in srgb, var(--nt-ink) 60%, transparent); outline-offset: 0; border-color: transparent; }
   .nt-prev { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--border); overflow-wrap: anywhere; }
@@ -60,7 +60,7 @@
   .nt-toggle { position: fixed; left: 12px; bottom: 12px; z-index: 70; font: 12.5px system-ui; padding: 6px 10px; border-radius: 999px; cursor: pointer;
     display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); box-shadow: 0 2px 8px var(--nt-sh); }
   .nt-toggle:hover { color: var(--fg); }
-  .nt-badge:focus-visible, .nt-bar button:focus-visible, .nt-toggle:focus-visible, .nt-x:focus-visible { outline: 2px solid var(--nt-ink); outline-offset: 2px; }
+  .nt-view:focus-visible, .nt-badge:focus-visible, .nt-bar button:focus-visible, .nt-toggle:focus-visible, .nt-x:focus-visible { outline: 2px solid var(--nt-ink); outline-offset: 2px; }
   body.nt-hidden .nt-layer, body.nt-hidden .nt-gap { display: none; }
   @media (prefers-reduced-motion: reduce) { .nt-card { transition: none; } .nt-bar { animation: none; } }
   @media print { .nt-bar, .nt-toggle, .nt-badge, .nt-gap { display: none; } }`;
@@ -73,8 +73,8 @@
   const XICON = '<svg class="nt-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>';
   // One floating bar for every action: on a selection or a block (Nota / Destacar), on a highlight (Nota / Remover).
   const bar = document.createElement('div'); bar.className = 'nt-bar'; bar.hidden = true;
-  bar.innerHTML = `<button type="button" data-a="note" title="Nota">${ICON}<span class="lbl">Nota</span></button>`
-    + `<button type="button" data-a="mark" title="Destacar">${MARK}<span class="lbl">Destacar</span></button>`
+  bar.innerHTML = `<button type="button" data-a="note" title="Nota (N)">${ICON}<span class="lbl">Nota</span></button>`
+    + `<button type="button" data-a="mark" title="Destacar (H)">${MARK}<span class="lbl">Destacar</span></button>`
     + `<button type="button" data-a="unmark" title="Remover destaque">${XICON}<span class="lbl">Remover</span></button>`;
   const [bNote, bMark, bUnmark] = bar.children;
   body.appendChild(bar);
@@ -169,7 +169,7 @@
   // --- cards
   function makeCard(note) {
     const el = document.createElement('div'); el.className = 'nt-card';
-    el.innerHTML = '<div class="nt-q"></div><button class="nt-x" type="button" title="Apagar (clique duas vezes)">✕</button><div class="nt-view"></div>';
+    el.innerHTML = '<div class="nt-q"></div><button class="nt-x" type="button" title="Apagar (clique duas vezes)">✕</button><div class="nt-view" tabindex="0"></div>';
     const c = { el, note, view: el.querySelector('.nt-view'), editing: false };
     el.querySelector('.nt-q').textContent = '“' + note.q.trim().replace(/\s+/g, ' ') + '”';
     const x = el.querySelector('.nt-x'); let armT = 0;
@@ -178,6 +178,7 @@
       x.classList.add('arm'); x.textContent = 'Apagar?'; armT = setTimeout(() => { x.classList.remove('arm'); x.textContent = '✕'; }, 3000);
     };
     c.view.onclick = () => edit(c);
+    c.view.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); edit(c); } };
     el.onmouseenter = () => setActive(note.id);
     el.onmouseleave = () => setActive(null);
     const badge = document.createElement('button'); badge.className = 'nt-badge'; badge.type = 'button'; badge.innerHTML = ICON; badge.setAttribute('aria-label', 'Abrir nota');
@@ -191,12 +192,13 @@
     if (c.editing) return;
     c.editing = true; c.open = true;
     const ta = document.createElement('textarea'), prev = document.createElement('div'), hint = document.createElement('div');
-    prev.className = 'nt-prev'; hint.className = 'nt-hint'; hint.textContent = 'LaTeX: $x^2$ ou $$\\sum_i x_i$$ · Ctrl/⌘+Enter salva · Esc cancela';
+    prev.className = 'nt-prev'; hint.className = 'nt-hint'; hint.textContent = 'LaTeX: $x^2$ ou $$\\sum_i x_i$$ · Enter salva · Shift+Enter quebra linha · Esc cancela';
     ta.value = c.note.text || '';
     let raf = 0;
-    ta.oninput = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { prev.innerHTML = ta.value.search(MATH) >= 0 ? renderText(ta.value) : ''; layout(); }); };
+    ta.oninput = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 2 + 'px'; cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { prev.innerHTML = ta.value.search(MATH) >= 0 ? renderText(ta.value) : ''; layout(); }); };
     const done = (save) => {
       if (!c.editing) return; c.editing = false;
+      const kb = document.activeElement === ta; // saved from the keyboard: give focus back to the note
       const text = save ? ta.value.trim() : (c.note.text || '');
       ta.remove(); prev.remove(); hint.remove(); c.view.style.display = '';
       if (!text && c.fromMark) { c.fromMark = false; c.note.h = 1; store.update(c.note.id, { h: 1 }); render(); return; }
@@ -204,14 +206,15 @@
       c.fromMark = false;
       if (text !== c.note.text) { c.note.text = text; store.update(c.note.id, { text }); }
       c.view.innerHTML = renderText(text); layout();
+      if (kb) c.view.focus({ preventScroll: true });
     };
     ta.onkeydown = (e) => {
-      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); done(true); }
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); done(true); }
       if (e.key === 'Escape') { e.preventDefault(); done(false); }
     };
     ta.onblur = () => done(true);
     c.view.style.display = 'none'; c.el.append(ta, prev, hint);
-    ta.oninput(); ta.focus(); layout();
+    layout(); ta.oninput(); ta.focus(); // layout first: on narrow screens the card is hidden until then, and a hidden textarea can't be sized or focused
   }
 
   // Reconcile cards with notes by id; a card being edited is never clobbered.
@@ -378,17 +381,17 @@
   }
   function hideBar() { bar.hidden = true; ctx = null; }
 
+  const selRect = (r) => { const rs = r.getClientRects(); return rs[rs.length - 1] || r.getBoundingClientRect(); };
   function onSel() {
     const s = getSelection();
     if (!s.rangeCount || s.isCollapsed || ours(s.anchorNode) || ours(s.focusNode)) { if (ctx?.mode === 'sel') hideBar(); return; }
     const range = s.getRangeAt(0).cloneRange(), span = spanOf(textIndex(), range);
     if (!span) return;
-    const rs = range.getClientRects();
-    showBar({ mode: 'sel', range, overNote: notesIn(span) }, rs[rs.length - 1] || range.getBoundingClientRect());
+    showBar({ mode: 'sel', range, overNote: notesIn(span) }, selRect(range));
   }
   let selT = 0;
   document.addEventListener('selectionchange', () => { clearTimeout(selT); selT = setTimeout(onSel, 120); });
-  addEventListener('scroll', () => { if (ctx?.mode === 'sel') onSel(); else if (ctx) hideBar(); }, { passive: true });
+  addEventListener('scroll', () => { if (ctx?.mode === 'sel') showBar(ctx, selRect(ctx.range)); else if (ctx) hideBar(); }, { passive: true });
   // Mouse: resting on a block for a moment offers the bar at its corner.
   let hoverT = 0;
   document.addEventListener('pointermove', (e) => {
@@ -408,6 +411,15 @@
     if (!a || !c) return;
     hideBar();
     act(a, c);
+  });
+
+  // Keyboard: while the bar is up, N = note, H = highlight, Esc = close it (and drop the selection).
+  document.addEventListener('keydown', (e) => {
+    if (!ctx || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('textarea, input, [contenteditable]')) return;
+    if (e.key === 'Escape') { e.preventDefault(); if (ctx.mode === 'sel') getSelection().removeAllRanges(); hideBar(); return; }
+    const k = e.key.toLowerCase(), a = k === 'n' ? 'note' : k === 'h' && !bMark.hidden ? 'mark' : null;
+    if (!a) return;
+    e.preventDefault(); const c = ctx; hideBar(); act(a, c);
   });
 
   function act(a, c) {
