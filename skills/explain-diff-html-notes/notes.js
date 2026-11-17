@@ -4,19 +4,22 @@
 (function () {
   const body = document.body;
   if (getComputedStyle(body).position === 'static') body.style.position = 'relative';
-  const hasHL = !!(window.CSS && CSS.highlights && window.Highlight);
 
   const css = document.createElement('style');
   // Notes are violet (underline), highlights yellow (fill). Tokens follow the page theme (data-theme wins over the OS setting, like the page itself).
-  const LIGHT = '--nt-hl: rgba(110,80,200,.07); --nt-line: rgba(110,80,200,.55); --nt-hl-on: rgba(110,80,200,.18); --nt-tint: #6e50c8; --nt-ink: #6a4fc4; --nt-sh: rgba(40,20,80,.10); --nt-mark: rgba(255,210,0,.38); --nt-mark-blk: rgba(235,185,0,.6);';
-  const DARK = '--nt-hl: rgba(170,150,255,.10); --nt-line: rgba(170,150,255,.6); --nt-hl-on: rgba(170,150,255,.22); --nt-tint: #aa96ff; --nt-ink: #b4a4ff; --nt-sh: rgba(0,0,0,.35); --nt-mark: rgba(240,190,60,.26); --nt-mark-blk: rgba(240,190,60,.5);';
+  const LIGHT = '--nt-hl: rgba(110,80,200,.07); --nt-line: rgba(110,80,200,.55); --nt-hl-on: rgba(110,80,200,.18); --nt-tint: #6e50c8; --nt-ink: #6a4fc4; --nt-sh: rgba(40,20,80,.10); --nt-mark: rgba(255,210,0,.38); --nt-mark-blk: rgba(235,185,0,.6); --nt-blend: multiply;';
+  const DARK = '--nt-hl: rgba(170,150,255,.10); --nt-line: rgba(170,150,255,.6); --nt-hl-on: rgba(170,150,255,.22); --nt-tint: #aa96ff; --nt-ink: #b4a4ff; --nt-sh: rgba(0,0,0,.35); --nt-mark: rgba(240,190,60,.26); --nt-mark-blk: rgba(240,190,60,.5); --nt-blend: screen;';
   css.textContent = `
   :root { ${LIGHT} }
   @media screen and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ${DARK} } }
   :root[data-theme="dark"] { ${DARK} }
-  ::highlight(notes) { background-color: var(--nt-hl); text-decoration: underline 1.5px var(--nt-line); text-underline-offset: 3px; }
-  ::highlight(notes-on) { background-color: var(--nt-hl-on); }
-  ::highlight(marks) { background-color: var(--nt-mark); }
+  /* Text notes/highlights: one box per line drawn over the text. No z-index on the container, so the
+     boxes blend with the page (multiply on light, screen on dark) and never tint the glyphs. */
+  .nt-hls { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+  .nt-hls > div { position: absolute; mix-blend-mode: var(--nt-blend); border-radius: 2px; }
+  .nt-hls .nt-n { background: var(--nt-hl); box-shadow: inset 0 -1.5px var(--nt-line); }
+  .nt-hls .nt-n.on { background: var(--nt-hl-on); }
+  .nt-hls .nt-m { background: var(--nt-mark); }
   /* Blocks (diagram boxes, figures, code, tables): a note draws a dashed ring, a highlight a solid one. */
   .nt-b-note { outline: 1.5px dashed var(--nt-line); outline-offset: 4px; }
   .nt-b-note.on { outline-style: solid; outline-color: var(--nt-ink); }
@@ -61,13 +64,14 @@
     display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); box-shadow: 0 2px 8px var(--nt-sh); }
   .nt-toggle:hover { color: var(--fg); }
   .nt-view:focus-visible, .nt-badge:focus-visible, .nt-bar button:focus-visible, .nt-toggle:focus-visible, .nt-x:focus-visible { outline: 2px solid var(--nt-ink); outline-offset: 2px; }
-  body.nt-hidden .nt-layer, body.nt-hidden .nt-gap { display: none; }
+  body.nt-hidden .nt-layer, body.nt-hidden .nt-gap, body.nt-hidden .nt-hls { display: none; }
   @media (prefers-reduced-motion: reduce) { .nt-card { transition: none; } .nt-bar { animation: none; } }
   @media print { .nt-bar, .nt-toggle, .nt-badge, .nt-gap { display: none; } }`;
   document.head.appendChild(css);
 
   // Speech-bubble glyph, drawn in currentColor so it follows the theme.
   const ICON = '<svg class="nt-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 2.75h10a1.25 1.25 0 0 1 1.25 1.25v6A1.25 1.25 0 0 1 13 11.25H8L4.75 14v-2.75H3A1.25 1.25 0 0 1 1.75 10V4A1.25 1.25 0 0 1 3 2.75z"/><path d="M5 6h6M5 8.25h4"/></svg>';
+  const hls = document.createElement('div'); hls.className = 'nt-hls'; body.appendChild(hls);
   const layer = document.createElement('div'); layer.className = 'nt-layer'; body.appendChild(layer);
   const MARK = '<svg class="nt-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9.6 2.4l4 4-6.1 6.1H3.5v-4z"/><path d="M2 14.6h7"/></svg>';
   const XICON = '<svg class="nt-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>';
@@ -79,7 +83,7 @@
   const [bNote, bMark, bUnmark] = bar.children;
   body.appendChild(bar);
   const toggle = document.createElement('button'); toggle.className = 'nt-toggle'; toggle.type = 'button'; body.appendChild(toggle);
-  const ours = (n) => n && (n.closest ? n : n.parentElement)?.closest('.nt-layer,.nt-bar,.nt-toggle,.nt-gap,script,style,.theme-toggle');
+  const ours = (n) => n && (n.closest ? n : n.parentElement)?.closest('.nt-hls,.nt-layer,.nt-bar,.nt-toggle,.nt-gap,script,style,.theme-toggle');
 
   let notes = [];             // [{id, q, n, pre, suf, y, text, t, h?: highlight only, b?: whole block}]
   const cards = new Map();    // note id -> {el, range, at, blk, ...}
@@ -246,7 +250,7 @@
       if (at) heal(c.note, anchorAt(ix.full, ...at), c);
     }
     for (const [id, c] of cards) if (!keep.has(id)) { c.el.remove(); c.badge.remove(); c.gap?.remove(); cards.delete(id); }
-    paintHL(); layout();
+    layout();
     const hid = body.classList.contains('nt-hidden');
     toggle.innerHTML = ICON + cards.size + (hid ? ' · ocultas' : '');
     toggle.setAttribute('aria-label', hid ? 'Mostrar notas' : 'Ocultar notas');
@@ -259,14 +263,48 @@
     if (c) c.el.querySelector('.nt-q').textContent = '“' + a.q.trim().replace(/\s+/g, ' ') + '”';
     if (!String(note.id).startsWith('tmp')) Promise.resolve(store.update(note.id, a)).catch(() => {});
   }
+  // One box per line, as tall as the line's plain text: math and code inside widen it but never
+  // change its height (the CSS Highlight API painted each font's own box, so heights jumped).
+  function lineBoxes(range) {
+    const root = range.commonAncestorContainer, nodes = [];
+    if (root.nodeType === 3) nodes.push(root);
+    else for (let w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n; (n = w.nextNode());) if (range.intersectsNode(n)) nodes.push(n);
+    const plain = [], other = [];
+    for (const n of nodes) {
+      const el = n.parentElement;
+      if (!el || el.closest('.katex-mathml')) continue; // KaTeX's hidden MathML copy
+      const r = document.createRange(); r.selectNodeContents(n);
+      if (n === range.startContainer) r.setStart(n, range.startOffset);
+      if (n === range.endContainer) r.setEnd(n, range.endOffset);
+      for (const b of r.getClientRects()) if (b.width) (el.closest('.katex, code, kbd') ? other : plain).push(b);
+    }
+    const lines = [];
+    for (const b of plain) {
+      const L = lines.find((L) => b.top < L.b && b.bottom > L.t);
+      if (L) Object.assign(L, { l: Math.min(L.l, b.left), r: Math.max(L.r, b.right), t: Math.min(L.t, b.top), b: Math.max(L.b, b.bottom) });
+      else lines.push({ l: b.left, r: b.right, t: b.top, b: b.bottom });
+    }
+    for (const b of other.sort((x, y) => y.height - x.height)) { // math/code joins the line its middle sits on
+      const m = (b.top + b.bottom) / 2, L = lines.find((L) => m >= L.t && m <= L.b);
+      if (L) { L.l = Math.min(L.l, b.left); L.r = Math.max(L.r, b.right); } else lines.push({ l: b.left, r: b.right, t: b.top, b: b.bottom });
+    }
+    return lines;
+  }
   function paintHL() {
-    if (!hasHL) return;
-    if (body.classList.contains('nt-hidden')) { CSS.highlights.clear(); return; }
-    const text = (xs) => xs.filter((x) => x.range && !x.note.b).map((x) => x.range);
-    CSS.highlights.set('notes', new Highlight(...text([...cards.values()])));
-    CSS.highlights.set('marks', new Highlight(...text([...marks.values()])));
-    const a = active && cards.get(active);
-    if (a && a.range && !a.note.b) CSS.highlights.set('notes-on', new Highlight(a.range)); else CSS.highlights.delete('notes-on');
+    hls.textContent = '';
+    if (body.classList.contains('nt-hidden')) return;
+    const br = body.getBoundingClientRect(), frag = document.createDocumentFragment();
+    const draw = (x, cls) => {
+      if (!x.range || x.note.b) return;
+      for (const L of lineBoxes(x.range)) {
+        const d = document.createElement('div'); d.className = cls;
+        d.style.cssText = `left:${L.l - br.left}px;top:${L.t - br.top}px;width:${L.r - L.l}px;height:${L.b - L.t}px`;
+        frag.append(d);
+      }
+    };
+    for (const [id, c] of cards) draw(c, id === active ? 'nt-n on' : 'nt-n');
+    for (const m of marks.values()) draw(m, 'nt-m');
+    hls.append(frag);
   }
   function setActive(id) {
     active = id;
@@ -312,6 +350,7 @@
       c.el.style.top = top + 'px';
       if (wide) floor = top + c.el.offsetHeight;
     }
+    paintHL();
   }
   new ResizeObserver(() => layout()).observe(body);
   addEventListener('resize', layout);
