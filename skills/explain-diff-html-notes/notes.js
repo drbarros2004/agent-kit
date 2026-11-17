@@ -175,7 +175,6 @@
     const el = document.createElement('div'); el.className = 'nt-card';
     el.innerHTML = '<div class="nt-q"></div><button class="nt-x" type="button" title="Apagar (clique duas vezes)">✕</button><div class="nt-view" tabindex="0"></div>';
     const c = { el, note, view: el.querySelector('.nt-view'), editing: false };
-    el.querySelector('.nt-q').textContent = '“' + note.q.trim().replace(/\s+/g, ' ') + '”';
     const x = el.querySelector('.nt-x'); let armT = 0;
     x.onclick = () => {
       if (x.classList.contains('arm')) { clearTimeout(armT); remove(note.id); return; }
@@ -245,6 +244,8 @@
       if (!c.editing) c.note = note;
       c.at = at;
       c.range = at && rangeAt(ix, at);
+      // The quote as the reader sees it: q also holds KaTeX's hidden copies of each formula.
+      c.el.querySelector('.nt-q').textContent = '“' + ((c.range && texText(c.range)) ?? c.note.q).trim().replace(/\s+/g, ' ') + '”';
       c.blk = c.note.b && c.range ? tag(blkOfRange(c.range), 'nt-b-note') : null;
       c.el.classList.toggle('lost', !at);
       if (at) heal(c.note, anchorAt(ix.full, ...at), c);
@@ -260,7 +261,6 @@
   function heal(note, a, c) {
     if (a.q === note.q && a.n === note.n && a.pre === note.pre && a.suf === note.suf) return;
     Object.assign(note, a);
-    if (c) c.el.querySelector('.nt-q').textContent = '“' + a.q.trim().replace(/\s+/g, ' ') + '”';
     if (!String(note.id).startsWith('tmp')) Promise.resolve(store.update(note.id, a)).catch(() => {});
   }
   // One box per line, as tall as the line's plain text: math and code inside widen it but never
@@ -383,23 +383,30 @@
   document.addEventListener('copy', (e) => {
     const s = getSelection();
     if (!s.rangeCount || s.isCollapsed || e.target.closest?.('textarea, input')) return;
-    const r = s.getRangeAt(0).cloneRange();
+    const t = texText(s.getRangeAt(0));
+    if (t == null) return;
+    e.clipboardData.setData('text/plain', t);
+    e.preventDefault();
+  });
+  // Range -> its text with each formula as $..$ / $$..$$ (a half-covered one counts whole), or null
+  // when it holds no formula.
+  function texText(range) {
+    const r = range.cloneRange();
     const kOf = (n) => { const el = n.nodeType === 3 ? n.parentElement : n; return el?.closest('.katex-display') || el?.closest('.katex'); };
     const a = kOf(r.startContainer), b = kOf(r.endContainer);
     if (a) r.setStartBefore(a);
     if (b) r.setEndAfter(b); // a half-selected formula copies whole
     const frag = r.cloneContents();
     const ks = [...frag.querySelectorAll('.katex')];
-    if (!ks.length) return;
+    if (!ks.length) return null;
     for (const k of ks) {
       const tex = k.querySelector('annotation[encoding="application/x-tex"]')?.textContent;
       if (tex == null) continue;
       const d = k.closest('.katex-display');
       (d || k).replaceWith(d ? '$$' + tex.trim() + '$$' : '$' + tex.trim() + '$');
     }
-    e.clipboardData.setData('text/plain', frag.textContent);
-    e.preventDefault();
-  });
+    return frag.textContent;
+  }
 
   // --- the bar
   let ctx = null; // {mode: 'sel', range} | {mode: 'blk', el} | {mode: 'mark', id}
