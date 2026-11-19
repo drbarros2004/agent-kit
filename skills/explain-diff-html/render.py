@@ -56,6 +56,31 @@ Optional top-level keys:
                      start with + or - as added/removed while still highlighting the
                      code. A <pre> with markup inside is left exactly as written.
 
+Interactive blocks (plain HTML in the section "html"; the renderer ships the CSS/JS):
+  Sliders     <div class="controls">
+                <label class="control"><span>\(\alpha\)</span> <input type="range" data-var="alpha"
+                  min="0" max="1" step="0.05" value="0.3"> <output data-expr="alpha"></output></label>
+              </div>
+              Every input[data-var] is a variable. Any element with data-expr="<JS expr>"
+              shows the expression's value (Math functions in scope: sqrt, exp, ...),
+              and \live{<JS expr>} inside LaTeX does the same within a rendered formula,
+              e.g. $$y = \live{alpha} \cdot 2 = \live{2*alpha}$$ (needs "math": true).
+              Return a string to control formatting: \live{alpha.toFixed(2)}.
+  Plots       <svg class="plot" data-fn="exp(-((x-mu)**2)/(2*sigma**2))/(sigma*sqrt(2*PI))"
+                data-x="-5 5" data-y="0 0.8" data-shade-from="mu-sigma" data-shade-to="mu+sigma"></svg>
+              data-fn is a JS expression in x and the slider variables; the curve redraws
+              as sliders move. data-shade-from/-to (optional) fill the area under it.
+              Wrap controls + plot in <div class="playground"> to put them side by side.
+  Stats       <div class="stats"><div class="stat"><div class="stat-label">p99</div>
+              <div class="stat-value">120 ms</div><div class="stat-delta good">-35%</div></div></div>
+              (.stat-delta.good / .bad colors the change; a stat-value may hold data-expr spans)
+  Callouts    <div class="callout info|warn|danger|success"><span class="callout-title">Note</span>...</div>
+              (plain .callout keeps the accent color)
+  Folds       <details class="fold"><summary>Deep background</summary>...</details>
+  Tabs        <div class="tabs"><div class="tab" data-label="Before">...</div>
+              <div class="tab" data-label="After">...</div></div>
+  Print shows every tab under its label and opens every fold.
+
 Theme: the page follows the OS light/dark setting, with a switch in the top-right
 corner that overrides it and is remembered per browser. Color hand-written SVG or
 diagrams with the CSS tokens (var(--fg), var(--muted), var(--accent), var(--border),
@@ -96,6 +121,7 @@ LIGHT = """
     --inline-code-bg: #eee; --fail-border: #b91c1c; --fail-bg: #fef2f2;
     --ok-bg: #ecfdf3; --ok-fg: #166534; --ok-border: #16a34a;
     --bad-bg: #fef2f2; --bad-fg: #991b1b; --bad-border: #dc2626;
+    --info-bg: #eef4fd; --info-border: #2563eb; --warn-bg: #fdf8e6; --warn-border: #ca8a04;
     --code-bg: #f3f1ec; --code-fg: #383a42;
     --syn-keyword: #a626a4; --syn-function: #4078f2; --syn-type: #b07a00; --syn-number: #986801;
     --syn-string: #50a14f; --syn-interp: #e45649; --syn-comment: #8a8b91; --syn-macro: #0184bc;
@@ -107,6 +133,7 @@ DARK = """
     --inline-code-bg: #2a2d34; --fail-border: #f87171; --fail-bg: #3a1515;
     --ok-bg: #12301f; --ok-fg: #86efac; --ok-border: #22c55e;
     --bad-bg: #3a1515; --bad-fg: #fca5a5; --bad-border: #ef4444;
+    --info-bg: #172238; --info-border: #60a5fa; --warn-bg: #2d2611; --warn-border: #facc15;
     --code-bg: #0f1115; --code-fg: #e6e6e6;
     --syn-keyword: #c678dd; --syn-function: #61afef; --syn-type: #e5c07b; --syn-number: #d19a66;
     --syn-string: #98c379; --syn-interp: #e06c75; --syn-comment: #7f848e; --syn-macro: #56b6c2;
@@ -161,6 +188,56 @@ CSS = THEME_CSS + """
   .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .callout { background: var(--callout-bg); border-left: 4px solid var(--accent); padding: .9rem 1.2rem;
     border-radius: 0 6px 6px 0; margin: 1.2rem 0; }
+  /* Callout kinds: .callout.info / .warn / .danger / .success. */
+  .callout.info { background: var(--info-bg); border-left-color: var(--info-border); }
+  .callout.warn { background: var(--warn-bg); border-left-color: var(--warn-border); }
+  .callout.danger { background: var(--bad-bg); border-left-color: var(--bad-border); }
+  .callout.success { background: var(--ok-bg); border-left-color: var(--ok-border); }
+  .callout > .callout-title { display: block; font-family: sans-serif; font-size: .78rem; font-weight: 700;
+    letter-spacing: .05em; text-transform: uppercase; margin-bottom: .3rem; color: var(--muted); }
+  /* Stat cards: .stats > .stat > .stat-label, .stat-value, .stat-delta(.good|.bad). */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .8rem; margin: 1.2rem 0; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: .8rem 1rem; }
+  .stat-label { font-family: sans-serif; font-size: .78rem; color: var(--muted); }
+  .stat-value { font-size: 1.7rem; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; }
+  .stat-delta { font-family: sans-serif; font-size: .8rem; color: var(--muted); }
+  .stat-delta.good { color: var(--ok-fg); }
+  .stat-delta.bad { color: var(--bad-fg); }
+  /* Folds: <details class="fold"><summary>..</summary>..</details>. */
+  details.fold { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); margin: 1.2rem 0; }
+  details.fold > summary { cursor: pointer; padding: .7rem 1rem; font-weight: 600; list-style: none; }
+  details.fold > summary::-webkit-details-marker { display: none; }
+  details.fold > summary::before { content: "\\25B8"; display: inline-block; width: 1.1rem; color: var(--accent); transition: transform .15s; }
+  details.fold[open] > summary::before { transform: rotate(90deg); }
+  details.fold > summary:hover { background: var(--hover); border-radius: 8px; }
+  details.fold > :not(summary) { margin-left: 1rem; margin-right: 1rem; }
+  /* Tabs: .tabs > .tab[data-label]; INTERACTIVE_JS builds the buttons. Without JS they stack. */
+  .tabs { margin: 1.2rem 0; }
+  .tab-bar { display: flex; gap: .2rem; border-bottom: 1px solid var(--border); }
+  .tab-btn { font-family: sans-serif; font-size: .85rem; padding: .45rem .9rem; border: 1px solid transparent; border-bottom: none;
+    border-radius: 6px 6px 0 0; background: none; color: var(--muted); cursor: pointer; margin-bottom: -1px; }
+  .tab-btn:hover { color: var(--fg); }
+  .tab-btn[aria-selected="true"] { color: var(--accent); background: var(--surface); border-color: var(--border); border-bottom: 1px solid var(--surface); font-weight: 600; }
+  .tabs.ready > .tab:not(.active) { display: none; }
+  .tabs .tab > :first-child { margin-top: .8rem; }
+  /* Sliders: .controls > label.control > <span>label</span> <input type="range" data-var="x"> <output data-expr="x">. */
+  .controls { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: .6rem 1rem; margin: 1.2rem 0; }
+  label.control { display: grid; grid-template-columns: minmax(3rem, max-content) 1fr 3.5rem; align-items: center; gap: .8rem; padding: .3rem 0; }
+  label.control input[type=range] { width: 100%; accent-color: var(--accent); }
+  label.control output, [data-expr], [data-live] { font-variant-numeric: tabular-nums; }
+  label.control output { text-align: right; font-family: 'SF Mono', Consolas, monospace; font-size: .88rem; color: var(--accent); }
+  .katex [data-live] { color: var(--accent); }
+  /* Live plots: <svg class="plot" data-fn=".." data-x="lo hi" data-y="lo hi">; .playground puts
+     controls and plot side by side (stacked on narrow screens). */
+  .playground { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 1rem; align-items: center; margin: 1.2rem 0; }
+  .playground > * { margin: 0; }
+  @media (max-width: 700px) { .playground { grid-template-columns: 1fr; } }
+  svg.plot { display: block; width: 100%; height: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+  svg.plot .grid { stroke: var(--border); stroke-width: .6; }
+  svg.plot .axis { stroke: var(--muted); stroke-width: 1; }
+  svg.plot text { fill: var(--muted); font: 11px sans-serif; }
+  svg.plot .plot-line { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linejoin: round; }
+  svg.plot .plot-area { fill: var(--accent); opacity: .2; }
   .toc { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.5rem; margin: 1.5rem 0; }
   .toc a { color: var(--accent); text-decoration: none; }
   .toc ul { margin: .3rem 0; }
@@ -199,10 +276,14 @@ CSS = THEME_CSS + """
     h2 { font-size: 14pt; margin-top: 1.6rem; break-after: avoid; }
     h3 { break-after: avoid; }
     p, li { orphans: 3; widows: 3; }
-    .callout, .diagram, figure, .quiz-q, .quiz-opt, .katex-display, pre { break-inside: avoid; }
+    .callout, .diagram, figure, .stat, .controls, .playground, .quiz-q, .quiz-opt, .katex-display, pre { break-inside: avoid; }
     /* Paper cannot scroll sideways, so long code lines wrap there, and the switch has nothing to do. */
     pre { white-space: pre-wrap; }
     .theme-toggle { display: none; }
+    /* Paper shows every tab, each under its label. */
+    .tab-bar { display: none; }
+    .tabs.ready > .tab:not(.active) { display: block; }
+    .tab[data-label]::before { content: attr(data-label); display: block; font-family: sans-serif; font-size: .8rem; font-weight: 700; color: var(--muted); margin-top: .8rem; }
     /* Long tables may split across pages, but never mid-row, and headers repeat. */
     thead { display: table-header-group; }
     tr, th, td { break-inside: avoid; }
@@ -231,6 +312,113 @@ document.querySelectorAll('.quiz-q').forEach(q => {
     });
   });
 });
+"""
+
+# Sliders, tabs and folds. Sliders: every <input data-var="x"> feeds a variable, and every
+# [data-expr] element (or \live{expr} span inside math) shows its JS expression, Math in scope.
+INTERACTIVE_JS = """
+(function () {
+  var inputs = [].slice.call(document.querySelectorAll('input[data-var]'));
+  var outs = [].slice.call(document.querySelectorAll('[data-expr], [data-live]')).map(function (el) {
+    var src = el.dataset.expr || decodeURIComponent(el.dataset.live.replace(/../g, '%$&'));
+    return { el: el, fn: compile(src) };
+  });
+  function compile(src) {
+    try { return new Function('v', 'x', 'with (Math) { with (v) { return (' + src + '); } }'); }
+    catch (e) { console.warn('bad expression', src, e); return null; }
+  }
+
+  // svg.plot: a curve y = data-fn(x) over data-x="lo hi" / data-y="lo hi", redrawn as sliders
+  // move; data-shade-from / data-shade-to (expressions) fill the area under it between them.
+  var NS = 'http://www.w3.org/2000/svg', W = 400, H = 240, L = 40, R = 12, T = 12, B = 28;
+  function ticks(lo, hi) {
+    var s = Math.pow(10, Math.floor(Math.log10((hi - lo) / 5))), out = [];
+    [1, 2, 5, 10].some(function (m) { if ((hi - lo) / (s * m) <= 6) { s *= m; return true; } });
+    for (var t = Math.ceil(lo / s) * s; t <= hi + s / 1e6; t += s) out.push(+t.toFixed(10));
+    return out;
+  }
+  var plots = [].slice.call(document.querySelectorAll('svg.plot[data-fn]')).map(function (svg) {
+    var X = svg.dataset.x.trim().split(/\\s+/).map(Number), Y = svg.dataset.y.trim().split(/\\s+/).map(Number);
+    var sx = function (x) { return L + (x - X[0]) / (X[1] - X[0]) * (W - L - R); };
+    var sy = function (y) { return H - B - (y - Y[0]) / (Y[1] - Y[0]) * (H - T - B); };
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    function el(tag, attrs, text) {
+      var e = document.createElementNS(NS, tag);
+      for (var k in attrs) e.setAttribute(k, attrs[k]);
+      if (text != null) e.textContent = text;
+      return svg.appendChild(e);
+    }
+    ticks(X[0], X[1]).forEach(function (t) {
+      el('line', { class: 'grid', x1: sx(t), x2: sx(t), y1: T, y2: H - B });
+      el('text', { x: sx(t), y: H - B + 16, 'text-anchor': 'middle' }, fmt(t));
+    });
+    ticks(Y[0], Y[1]).forEach(function (t) {
+      el('line', { class: 'grid', x1: L, x2: W - R, y1: sy(t), y2: sy(t) });
+      el('text', { x: L - 6, y: sy(t) + 4, 'text-anchor': 'end' }, fmt(t));
+    });
+    el('line', { class: 'axis', x1: L, x2: W - R, y1: H - B, y2: H - B });
+    var area = el('path', { class: 'plot-area' }), line = el('path', { class: 'plot-line' });
+    var f = compile(svg.dataset.fn), from = svg.dataset.shadeFrom && compile(svg.dataset.shadeFrom),
+        to = svg.dataset.shadeTo && compile(svg.dataset.shadeTo);
+    function path(v, a, b) {
+      var d = '', n = 200;
+      for (var i = 0; i <= n; i++) {
+        var x = a + (b - a) * i / n, y = f(v, x);
+        if (!isFinite(y)) continue;
+        d += (d ? 'L' : 'M') + sx(x).toFixed(1) + ',' + Math.max(T - 4, Math.min(H - B, sy(y))).toFixed(1);
+      }
+      return d;
+    }
+    return function draw(v) {
+      if (!f) return;
+      try {
+        line.setAttribute('d', path(v, X[0], X[1]));
+        var a = from ? Math.max(X[0], from(v)) : NaN, b = to ? Math.min(X[1], to(v)) : NaN;
+        area.setAttribute('d', a < b ? path(v, a, b) + 'L' + sx(b).toFixed(1) + ',' + (H - B) + 'L' + sx(a).toFixed(1) + ',' + (H - B) + 'Z' : '');
+      } catch (e) { console.warn('plot failed', e); }
+    }
+  });
+  function fmt(x) {
+    return String(typeof x === 'number' ? +x.toFixed(3) : x).replace(/(^|\\s)-(?=\\d)/g, '$1\u2212');
+  }
+  function update() {
+    var v = {};
+    inputs.forEach(function (i) { v[i.dataset.var] = parseFloat(i.value); });
+    outs.forEach(function (o) {
+      if (!o.fn) return;
+      try { o.el.textContent = fmt(o.fn(v)); } catch (e) { o.el.textContent = '?'; }
+    });
+    plots.forEach(function (draw) { draw(v); });
+  }
+  inputs.forEach(function (i) { i.addEventListener('input', update); });
+  update();
+
+  document.querySelectorAll('.tabs').forEach(function (box, n) {
+    var tabs = [].slice.call(box.children).filter(function (c) { return c.classList.contains('tab'); });
+    var bar = document.createElement('div');
+    bar.className = 'tab-bar'; bar.setAttribute('role', 'tablist');
+    var btns = tabs.map(function (t, k) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'tab-btn'; b.setAttribute('role', 'tab');
+      b.textContent = t.dataset.label || ('Tab ' + (k + 1));
+      t.setAttribute('role', 'tabpanel');
+      b.addEventListener('click', function () { show(k); });
+      bar.appendChild(b);
+      return b;
+    });
+    function show(k) {
+      tabs.forEach(function (t, j) { t.classList.toggle('active', j === k); btns[j].setAttribute('aria-selected', j === k); });
+    }
+    box.insertBefore(bar, box.firstChild);
+    box.classList.add('ready');
+    show(0);
+  });
+
+  // Closed folds would print as just their title.
+  window.addEventListener('beforeprint', function () {
+    document.querySelectorAll('details.fold').forEach(function (d) { d.open = true; });
+  });
+})();
 """
 
 # Runs in <head>, before the page paints, so a remembered theme never flashes the other one.
@@ -286,6 +474,8 @@ SPLIT_VERBATIM = re.compile(r"(<pre\b.*?</pre>|<code\b.*?</code>)", re.S | re.I)
 # Private-use codepoints, so a placeholder can never collide with real page text.
 MATH_SLOT = "MATH{}"
 MATH_SLOT_RE = re.compile(r"MATH(\d+)")
+# \live{expr} inside math: a number the page's sliders recompute (see INTERACTIVE_JS).
+LIVE_RE = re.compile(r"\\live\{([^{}]*)\}")
 
 MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
         ".gif": "image/gif", ".svg": "image/svg+xml", ".webp": "image/webp"}
@@ -318,7 +508,10 @@ def render_math(markup: str) -> str:
         chunk = chunks[ci]
         for pattern, display in MATH_PATTERNS:
             def collect(m, display=display):
-                jobs.append({"tex": html.unescape(m.group(1)).strip(), "display": display})
+                tex = html.unescape(m.group(1)).strip()
+                # Hex keeps any expression (commas, quotes) safe inside \htmlData's key=value list.
+                tex = LIVE_RE.sub(lambda e: r"{\htmlData{live=%s}{0}}" % e.group(1).encode().hex(), tex)
+                jobs.append({"tex": tex, "display": display})
                 return MATH_SLOT.format(len(jobs) - 1)
             chunk = pattern.sub(collect, chunk)
         chunks[ci] = chunk
@@ -468,6 +661,7 @@ def render(spec: dict) -> str:
 {quiz_html}
 
 <script>{QUIZ_JS}</script>
+<script>{INTERACTIVE_JS}</script>
 <script>{THEME_JS}</script>
 
 </body>
