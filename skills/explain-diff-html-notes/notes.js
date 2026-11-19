@@ -90,7 +90,7 @@
   const marks = new Map();    // highlight id -> {note, range, at, blk}
   const blkEls = new Set();   // blocks currently carrying a note/highlight class
   // Blocks that take a note or highlight as a whole. Hovering one (or tapping it) offers the bar.
-  const BLOCKS = '.box, .diagram, figure, svg, pre, table, .callout, .katex-display, blockquote, .check-group';
+  const BLOCKS = '.box, .diagram, figure, svg, pre, table, .callout, .katex-display, blockquote, .check-group, .stats, .controls';
   const blockAt = (t) => { const el = t && t.closest && !ours(t) ? t.closest(BLOCKS) : null; return el && el.textContent.trim() ? el : null; };
   const blkOfRange = (r) => { const n = r.commonAncestorContainer; return (n.nodeType === 3 ? n.parentElement : n).closest(BLOCKS); };
   let store = null, active = null, wide = false;
@@ -98,7 +98,8 @@
   // --- anchoring: the page's text as one string, so a quote + occurrence index finds its range
   function textIndex() {
     const nodes = [], starts = []; let full = '';
-    const w = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (ours(n) ? 2 : 1) });
+    // Slider-driven numbers ([data-expr], \live) change under the reader, so they never enter an anchor.
+    const w = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (ours(n) || n.parentElement?.closest('[data-expr],[data-live]') ? 2 : 1) });
     for (let n; (n = w.nextNode());) { nodes.push(n); starts.push(full.length); full += n.data; }
     return { nodes, starts, full };
   }
@@ -120,7 +121,9 @@
       return [null, 0];
     })();
     const [sn, so] = toText(range.startContainer, range.startOffset), [en, eo] = toText(range.endContainer, range.endOffset);
-    const s = offsetOf(ix, sn, so), e = en ? offsetOf(ix, en, eo) : s + range.toString().length;
+    // Range ends at an element's end: close at the last indexed node it holds (skipped text, like live numbers, doesn't count).
+    const last = () => { const i = ix.nodes.findLastIndex((n) => range.intersectsNode(n)); return i < 0 ? -1 : ix.starts[i] + ix.nodes[i].data.length; };
+    const s = offsetOf(ix, sn, so), e = en ? offsetOf(ix, en, eo) : last();
     return s < 0 || e <= s ? null : [s, e];
   }
   // Anchor = quote + up to 32 chars of context on each side (+ occurrence index as a tie-breaker),

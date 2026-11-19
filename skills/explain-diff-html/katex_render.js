@@ -16,6 +16,8 @@ process.stdin.on("end", () => {
         displayMode: !!display,
         throwOnError: false,
         strict: false,
+        // \live{expr} (render.py) becomes \htmlData{live=...}: a span the page's sliders update.
+        trust: (ctx) => ctx.command === "\\htmlData",
       });
     } catch (e) {
       return { error: String(e.message || e) };

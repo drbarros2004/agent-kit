@@ -56,6 +56,13 @@ Format:
   `.flow`/`.box`/`.box.fail` divs for flow diagrams, `.callout` for key definitions/
   edge cases, and plain `<table>` for comparison tables. See the renderer's docstring
   for the exact class names available.
+- Interactive blocks, in the spirit of marimo's UI elements (exact markup in the
+  renderer's docstring): `.controls` sliders whose values feed `data-expr` readouts and
+  `\live{expr}` numbers inside formulas; `svg.plot` curves that redraw with the sliders
+  (beside them in a `.playground`); `.stats` cards for before/after numbers;
+  `.callout.info|warn|danger|success`; `<details class="fold">` to fold the beginner
+  background; `.tabs` for before/after code. Use a slider when the reader learns something
+  by moving a parameter of the toy example in Intuition, not as decoration.
 - Please write with the clarity and flow of Martin Kleppmann, making it engaging and
   written in classic style. Transitions between sections should be smooth.
 - Some tips on diagrams. Ideally, pick a small number of diagram families that can be
