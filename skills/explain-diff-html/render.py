@@ -321,8 +321,11 @@ INTERACTIVE_JS = """
   var inputs = [].slice.call(document.querySelectorAll('input[data-var]'));
   var outs = [].slice.call(document.querySelectorAll('[data-expr], [data-live]')).map(function (el) {
     var src = el.dataset.expr || decodeURIComponent(el.dataset.live.replace(/../g, '%$&'));
-    return { el: el, fn: compile(src) };
+    return { el: el, fn: compile(src), ids: names(src) };
   });
+  // The identifiers an expression mentions: a slider only recomputes what names its variable.
+  // A stray match (a word inside a string) only costs an extra recompute, never a stale value.
+  function names(src) { return src.match(/[A-Za-z_$][A-Za-z0-9_$]*/g) || []; }
   function compile(src) {
     try { return new Function('v', 'x', 'with (Math) { with (v) { return (' + src + '); } }'); }
     catch (e) { console.warn('bad expression', src, e); return null; }
@@ -369,28 +372,30 @@ INTERACTIVE_JS = """
       }
       return d;
     }
-    return function draw(v) {
+    var ids = names([svg.dataset.fn, svg.dataset.shadeFrom, svg.dataset.shadeTo].join(' '));
+    return { ids: ids, draw: function (v) {
       if (!f) return;
       try {
         line.setAttribute('d', path(v, X[0], X[1]));
         var a = from ? Math.max(X[0], from(v)) : NaN, b = to ? Math.min(X[1], to(v)) : NaN;
         area.setAttribute('d', a < b ? path(v, a, b) + 'L' + sx(b).toFixed(1) + ',' + (H - B) + 'L' + sx(a).toFixed(1) + ',' + (H - B) + 'Z' : '');
       } catch (e) { console.warn('plot failed', e); }
-    }
+    } };
   });
   function fmt(x) {
     return String(typeof x === 'number' ? +x.toFixed(3) : x).replace(/(^|\\s)-(?=\\d)/g, '$1\u2212');
   }
-  function update() {
-    var v = {};
+  // update(name) recomputes what mentions that variable; update() recomputes everything.
+  function update(name) {
+    var v = {}, hit = function (o) { return !name || o.ids.indexOf(name) >= 0; };
     inputs.forEach(function (i) { v[i.dataset.var] = parseFloat(i.value); });
     outs.forEach(function (o) {
-      if (!o.fn) return;
+      if (!o.fn || !hit(o)) return;
       try { o.el.textContent = fmt(o.fn(v)); } catch (e) { o.el.textContent = '?'; }
     });
-    plots.forEach(function (draw) { draw(v); });
+    plots.forEach(function (p) { if (hit(p)) p.draw(v); });
   }
-  inputs.forEach(function (i) { i.addEventListener('input', update); });
+  inputs.forEach(function (i) { i.addEventListener('input', function () { update(i.dataset.var); }); });
   update();
 
   document.querySelectorAll('.tabs').forEach(function (box, n) {
