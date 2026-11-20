@@ -1,4 +1,4 @@
-"""Inject the pen/ink layer (ink.js) into an HTML page rendered by explain-diff-html.
+"""Inject the pen/ink layer (ink.js) into an HTML page rendered by explain-html.
 
 usage: python add_ink.py page.html   (edits the file in place, prints its path)
 """
