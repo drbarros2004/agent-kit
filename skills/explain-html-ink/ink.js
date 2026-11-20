@@ -280,7 +280,7 @@
 :root{${vars('light')}}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){${vars('dark')}}}
 :root[data-theme="dark"]{${vars('dark')}}
-.ink-ui{position:fixed;left:12px;bottom:12px;z-index:100}
+.ink-ui{position:fixed;left:12px;bottom:56px;z-index:100}
 .ink-bar{display:flex;gap:2px;align-items:center;padding:3px;border-radius:999px;
  background:var(--surface,#fff);border:1px solid var(--border,#ccc);box-shadow:0 4px 16px rgba(0,0,0,.15);font:14px system-ui,sans-serif}
 .ink-bar button{all:unset;cursor:pointer;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--fg,#222);font-size:15px}

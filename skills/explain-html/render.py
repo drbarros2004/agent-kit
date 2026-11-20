@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 r"""
-render.py - render a structured explain-diff spec into the self-contained HTML
-page format used by the `explain-diff-html` skill (see the skill's SKILL.md
+render.py - render a structured explain-html spec into the self-contained HTML
+page format used by the `explain-html` skill (see the skill's SKILL.md
 in this same directory; recipe originally from
 https://gist.github.com/geoffreylitt/a29df1b5f9865506e8952488eac3d524).
 
 Why this exists: the CSS, quiz JavaScript, and page scaffolding are identical
-across every invocation of the explain-diff skill - only the content (prose,
+across every invocation of the explain-html skill - only the content (prose,
 diagrams, quiz questions) actually changes per diff. Regenerating the full
 ~250 lines of boilerplate CSS/JS by hand every time wastes tokens. This script
 takes a small JSON spec with just the content and renders the final page.
@@ -98,7 +98,7 @@ The "html" fields are raw HTML - write real markup (headings, <pre> blocks,
 tables, ".diagram"/".callout" divs per the skill's CSS classes below), not
 markdown. This keeps the script a pure template renderer; all the writing
 judgment (what to explain, which diagrams to draw) still belongs to the LLM
-following the explain-diff-html recipe, same as before - this just removes
+following the explain-html recipe, same as before - this just removes
 the repetitive part.
 """
 import argparse
@@ -428,7 +428,7 @@ INTERACTIVE_JS = """
 
 # Runs in <head>, before the page paints, so a remembered theme never flashes the other one.
 THEME_JS_HEAD = """
-try { var t = localStorage.getItem('explain-diff-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+try { var t = localStorage.getItem('explain-html-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
 """
 
 THEME_JS = """
@@ -445,7 +445,7 @@ THEME_JS = """
   }
   btn.addEventListener('click', function () {
     root.dataset.theme = isDark() ? 'light' : 'dark';
-    try { localStorage.setItem('explain-diff-theme', root.dataset.theme); } catch (e) {}
+    try { localStorage.setItem('explain-html-theme', root.dataset.theme); } catch (e) {}
     label();
   });
   osDark.addEventListener('change', label);

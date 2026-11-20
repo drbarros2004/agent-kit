@@ -1,5 +1,5 @@
 """Inject the post-it notes layer (notes.js) and client-side KaTeX into a page rendered by
-explain-diff-html.
+explain-html.
 
 usage: python add_notes.py page.html   (edits the file in place, prints its path)
 """
@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "explain-diff-html"))
+sys.path.insert(0, str(HERE))  # render.py lives next to this script
 from render import KATEX_DIST, katex_css  # noqa: E402
 
 MARK = "// Notes layer:"
