@@ -428,7 +428,7 @@ INTERACTIVE_JS = """
 
 # Runs in <head>, before the page paints, so a remembered theme never flashes the other one.
 THEME_JS_HEAD = """
-try { var t = localStorage.getItem('explain-diff-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+try { var t = localStorage.getItem('explain-html-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
 """
 
 THEME_JS = """
@@ -445,7 +445,7 @@ THEME_JS = """
   }
   btn.addEventListener('click', function () {
     root.dataset.theme = isDark() ? 'light' : 'dark';
-    try { localStorage.setItem('explain-diff-theme', root.dataset.theme); } catch (e) {}
+    try { localStorage.setItem('explain-html-theme', root.dataset.theme); } catch (e) {}
     label();
   });
   osDark.addEventListener('change', label);
