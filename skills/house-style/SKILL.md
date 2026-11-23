@@ -78,6 +78,9 @@ adds weight to a sentence without adding a fact.
 - No run-up before the point: "Vamos ver…", "Agora vamos olhar…", "Here's what you need to know".
 - No arguing with no one: answering an objection, or rejecting an option, that appears nowhere
   else.
+- Lessons and study material are exempt from the two rules above when the question is one the
+  student would ask, and the answer follows with the reasoning ("Isso é coincidência? Não. Faça a
+  conta com letras…").
 - No forced triads: items, examples or bullets in threes only because three sounds complete.
 - No inflated significance: "marca um avanço", "abre caminho para", "a pivotal moment", a
   "challenges and outlook" ending. End on the last concrete fact.
@@ -85,12 +88,17 @@ adds weight to a sentence without adding a fact.
   align with, bolstered, crucial, deep dive, delve, enduring, enhance, garner, highlight (verb),
   interplay, intricate, key (adjective), landscape (abstract), meticulous, pivotal, robust
   (figurative), showcase, tapestry, testament, underscore, valuable, vibrant.
-- No decorative bold, and no list where every item has a bold label and a colon.
+- Bold only for a term where it is defined ("uma prior é **conjugada** de…"), not for whole
+  sentences or emphasis.
+- No list where every item has a bold label and a colon. A reference sheet (a recipe, a cheat
+  sheet) may label items when the label names the case the item covers ("Beta + Binomial",
+  "Normal + Normal").
 - No decorative headings: Title Case, emojis, arrows, a horizontal rule between every section.
 - The first sentence (or the slide subtitle) doesn't repeat the heading.
 - The text talks about its subject, not about itself: no "a tabela abaixo compara", "esta seção
   está organizada por…", "estes números foram gerados a partir de…". A talk's script is exempt:
-  pointing at the screen is natural when speaking.
+  pointing at the screen is natural when speaking. So is a study material's section on its
+  sources and what it left out.
 
 ## Charts and figures
 
