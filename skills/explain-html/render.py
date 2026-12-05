@@ -39,6 +39,7 @@ Spec format (JSON):
 }
 
 Optional top-level keys:
+  "lang": "pt"     - page language (<html lang>, and the "Contents"/"Quiz" labels); default "en".
   "math": true     - render LaTeX with KaTeX at BUILD time. Delimiters are
                      $$...$$ / \[...\] for display and \(...\) for inline.
                      A single "$" is NOT a delimiter, so prose like "50 $/MWh"
@@ -116,6 +117,7 @@ from pathlib import Path
 # of values. Dark is "warm ink": near-black, with the light theme's terracotta brightened to
 # orange. Code blocks follow the page: One Light colors on light, One Dark on dark.
 LIGHT = """
+    --mono: 'JetBrains Mono Variable', 'JetBrains Mono', 'SF Mono', Consolas, monospace;
     --bg: #fafaf8; --fg: #1a1a1a; --accent: #b5541f; --muted: #6b6b6b; --border: #e0ddd6;
     --surface: #fff; --hover: #f5f2ec; --th-bg: #f0ede6; --callout-bg: #fff4e8; --box-bg: #fdf6ee;
     --inline-code-bg: #eee; --fail-border: #b91c1c; --fail-bg: #fef2f2;
@@ -125,7 +127,7 @@ LIGHT = """
     --code-bg: #f3f1ec; --code-fg: #383a42;
     --syn-keyword: #a626a4; --syn-function: #4078f2; --syn-type: #b07a00; --syn-number: #986801;
     --syn-string: #50a14f; --syn-interp: #e45649; --syn-comment: #8a8b91; --syn-macro: #0184bc;
-    --diff-add-bg: rgba(80, 161, 79, .14); --diff-del-bg: rgba(228, 86, 73, .13);
+    --diff-add-bg: rgba(46, 160, 67, .18); --diff-del-bg: rgba(207, 34, 46, .14); --diff-add-fg: #1a7f37; --diff-del-fg: #cf222e;
 """
 DARK = """
     --bg: #16181d; --fg: #e4e4e7; --accent: #e0864f; --muted: #9a9aa3; --border: #33363e;
@@ -137,7 +139,7 @@ DARK = """
     --code-bg: #0f1115; --code-fg: #e6e6e6;
     --syn-keyword: #c678dd; --syn-function: #61afef; --syn-type: #e5c07b; --syn-number: #d19a66;
     --syn-string: #98c379; --syn-interp: #e06c75; --syn-comment: #7f848e; --syn-macro: #56b6c2;
-    --diff-add-bg: rgba(152, 195, 121, .13); --diff-del-bg: rgba(224, 108, 117, .15);
+    --diff-add-bg: rgba(46, 160, 67, .24); --diff-del-bg: rgba(248, 81, 73, .2); --diff-add-fg: #3fb950; --diff-del-fg: #f85149;
     color-scheme: dark;
 """
 # The OS setting picks the theme unless the switch (or a host such as claude.ai) sets data-theme
@@ -149,15 +151,16 @@ THEME_CSS = (
 )
 
 CSS = THEME_CSS + """
-  body { font-family: Georgia, 'Times New Roman', serif; background: var(--bg); color: var(--fg);
+  code, pre { font-variant-ligatures: contextual; font-feature-settings: "calt" 1; }
+  body { font-optical-sizing: auto; font-family: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, 'Times New Roman', serif; background: var(--bg); color: var(--fg);
     max-width: 820px; margin: 0 auto; padding: 2rem 1.5rem 6rem; line-height: 1.65; }
   h1 { font-size: 1.9rem; border-bottom: 3px solid var(--accent); padding-bottom: .5rem; }
   h2 { font-size: 1.4rem; margin-top: 3rem; color: var(--accent); }
   h3 { font-size: 1.1rem; margin-top: 1.8rem; }
-  code { font-family: 'SF Mono', Consolas, monospace; background: var(--inline-code-bg); padding: .1rem .3rem; border-radius: 3px; font-size: .92em; }
+  code { font-family: var(--mono); background: var(--inline-code-bg); padding: .1rem .3rem; border-radius: 3px; font-size: .92em; }
   /* Long lines scroll sideways instead of wrapping, so code keeps its shape. */
   pre { background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--border); padding: 1rem 1.2rem; border-radius: 8px;
-    overflow-x: auto; white-space: pre; font-family: 'SF Mono', Consolas, monospace; font-size: .88rem; line-height: 1.5; }
+    overflow-x: auto; white-space: pre; font-family: var(--mono); font-size: .88rem; line-height: 1.5; }
   pre code { background: none; padding: 0; color: inherit; }
   /* Syntax colors for the highlight.js classes (highlight_render.js); .fn and .ty are its calls and types. */
   pre .hljs-keyword, pre .hljs-selector-tag { color: var(--syn-keyword); }
@@ -172,10 +175,10 @@ CSS = THEME_CSS + """
   pre.diff code { display: block; width: max-content; min-width: 100%; }
   pre.diff .ln { display: block; margin: 0 -1.2rem; padding: 0 1.2rem 0 .4rem; }
   pre.diff .ln::before { content: " "; display: inline-block; width: .8rem; color: var(--syn-comment); }
-  pre.diff .ln.add { background: var(--diff-add-bg); }
-  pre.diff .ln.add::before { content: "+"; color: var(--syn-string); }
-  pre.diff .ln.del { background: var(--diff-del-bg); }
-  pre.diff .ln.del::before { content: "-"; color: var(--syn-interp); }
+  pre.diff .ln.add { background: var(--diff-add-bg); box-shadow: inset 3px 0 var(--diff-add-fg); }
+  pre.diff .ln.add::before { content: "+"; color: var(--diff-add-fg); font-weight: 700; }
+  pre.diff .ln.del { background: var(--diff-del-bg); box-shadow: inset 3px 0 var(--diff-del-fg); }
+  pre.diff .ln.del::before { content: "-"; color: var(--diff-del-fg); font-weight: 700; }
   /* The switch sits at the top-right corner of the text column and scrolls away with the title. */
   body { position: relative; }
   h1 { padding-right: 2.6rem; }
@@ -225,7 +228,7 @@ CSS = THEME_CSS + """
   label.control { display: grid; grid-template-columns: minmax(3rem, max-content) 1fr 3.5rem; align-items: center; gap: .8rem; padding: .3rem 0; }
   label.control input[type=range] { width: 100%; accent-color: var(--accent); }
   label.control output, [data-expr], [data-live] { font-variant-numeric: tabular-nums; }
-  label.control output { text-align: right; font-family: 'SF Mono', Consolas, monospace; font-size: .88rem; color: var(--accent); }
+  label.control output { text-align: right; font-family: var(--mono); font-size: .88rem; color: var(--accent); }
   .katex [data-live] { color: var(--accent); }
   /* Live plots: <svg class="plot" data-fn=".." data-x="lo hi" data-y="lo hi">; .playground puts
      controls and plot side by side (stacked on narrow screens). */
@@ -242,7 +245,7 @@ CSS = THEME_CSS + """
   .toc a { color: var(--accent); text-decoration: none; }
   .toc ul { margin: .3rem 0; }
   .diagram { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.2rem;
-    margin: 1.2rem 0; font-family: 'SF Mono', Consolas, monospace; font-size: .85rem; }
+    margin: 1.2rem 0; font-size: .95rem; }
   .flow { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; justify-content: center; padding: .5rem 0; }
   .box { border: 2px solid var(--accent); border-radius: 8px; padding: .6rem 1rem; background: var(--box-bg); text-align: center; min-width: 120px; }
   .box.fail { border-color: var(--fail-border); background: var(--fail-bg); }
@@ -462,6 +465,10 @@ PRE_BLOCK = re.compile(r"<pre\b([^>]*)>(?:<code\b[^>]*>)?(.*?)(?:</code>)?</pre>
 CODE_SLOT = "CODE{}"
 CODE_SLOT_RE = re.compile("CODE(\\d+)")
 KATEX_DIST = SKILL_DIR / "node_modules" / "katex" / "dist"
+# Code font, inlined like KaTeX's so the page stays offline. Only Latin subsets: ~55 KB.
+MONO_DIR = SKILL_DIR / "node_modules" / "@fontsource-variable" / "jetbrains-mono"
+# Body font, inlined the same way: Latin subsets with optical sizes, ~460 KB.
+SERIF_DIR = SKILL_DIR / "node_modules" / "@fontsource-variable" / "source-serif-4"
 
 # Math is rendered by KaTeX at BUILD time (katex_render.js) and its stylesheet is inlined
 # with the fonts as data URIs. The page therefore makes no network request and runs no
@@ -502,6 +509,32 @@ def katex_css() -> str:
         return f'src:url(data:font/woff2;base64,{b64}) format("woff2")'
 
     return re.sub(r"src:url\(fonts/([\w\-]+)\.woff2\)[^;}]*", embed, css)
+
+
+LABELS = {"en": {"toc": "Contents", "quiz": "Quiz"}, "pt": {"toc": "Sumário", "quiz": "Questionário"}}
+
+
+def font_faces(pkg: Path, sheets: list[str], files: str) -> str:
+    """The Latin @font-face rules of a Fontsource package, with the woff2 inlined."""
+    if not (pkg / sheets[0]).is_file():
+        print(f"warning: {pkg.name} not installed - run `npm install @fontsource-variable/{pkg.name}` in {SKILL_DIR}", file=sys.stderr)
+        return ""
+    faces = [f for sheet in sheets for f in re.findall(r"@font-face\s*\{[^}]*\}", (pkg / sheet).read_text(encoding="utf-8"))]
+
+    def embed(m):
+        b64 = base64.b64encode((pkg / m.group(1)).read_bytes()).decode("ascii")
+        return f"url(data:font/woff2;base64,{b64})"
+
+    keep = [f for f in faces if re.search(rf"-latin(-ext)?-{files}\.woff2", f)]
+    return "\n".join(re.sub(r"url\(\./(files/[\w\-]+\.woff2)\)", embed, f) for f in keep)
+
+
+def fonts_css() -> str:
+    """Body text in Source Serif 4 (optical sizes, roman and italic), code in JetBrains Mono."""
+    return "\n".join([
+        font_faces(SERIF_DIR, ["opsz.css", "opsz-italic.css"], r"opsz-(normal|italic)"),
+        font_faces(MONO_DIR, ["index.css"], "wght-normal"),
+    ])
 
 
 def render_math(markup: str) -> str:
@@ -604,12 +637,14 @@ def render(spec: dict) -> str:
     sections = spec.get("sections", [])
     quiz = spec.get("quiz", [])
     base = Path(spec.get("_base", "."))
+    lang = spec.get("lang", "en")
+    labels = LABELS.get(lang.split("-")[0], LABELS["en"])
 
     toc_items = "\n".join(
         f'  <li><a href="#{s["id"]}">{html.escape(s["heading"])}</a></li>' for s in sections
     )
     if quiz:
-        toc_items += '\n  <li><a href="#quiz">Quiz</a></li>'
+        toc_items += f'\n  <li><a href="#quiz">{labels["quiz"]}</a></li>'
 
     body_sections = "\n\n".join(
         f'<h2 id="{s["id"]}">{html.escape(s["heading"])}</h2>\n{inline_images(s["html"], base)}'
@@ -630,7 +665,7 @@ def render(spec: dict) -> str:
                 for o in options
             )
             blocks.append(f'<div class="quiz-q">\n<p><strong>{html.escape(q["question"])}</strong></p>\n{opts}\n</div>')
-        quiz_html = '<h2 id="quiz">Quiz</h2>\n\n' + "\n\n".join(blocks)
+        quiz_html = f'<h2 id="quiz">{labels["quiz"]}</h2>\n\n' + "\n\n".join(blocks)
 
     math_style = ""
     if spec.get("math"):
@@ -639,11 +674,12 @@ def render(spec: dict) -> str:
         math_style = f"<style>{katex_css()}</style>"
 
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="{lang}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{html.escape(title)}</title>
+<style>{fonts_css()}</style>
 <style>{CSS}</style>
 {math_style}
 <script>{THEME_JS_HEAD}</script>
@@ -655,7 +691,7 @@ def render(spec: dict) -> str:
 {f'<p style="color:var(--muted); margin-top:-.5rem;">{html.escape(subtitle)}</p>' if subtitle else ''}
 
 <div class="toc">
-<strong>Contents</strong>
+<strong>{labels["toc"]}</strong>
 <ul>
 {toc_items}
 </ul>
