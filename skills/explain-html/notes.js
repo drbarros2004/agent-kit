@@ -293,12 +293,14 @@
     }
     return lines;
   }
+  // Text inside a closed <details> still reports its old boxes: treat it as off the page.
+  const hiddenEl = (r) => { const n = r.startContainer, e = n.nodeType === 1 ? n : n.parentElement; return e && e.checkVisibility && !e.checkVisibility() ? e : null; };
   function paintHL() {
     hls.textContent = '';
     if (body.classList.contains('nt-hidden')) return;
     const br = body.getBoundingClientRect(), frag = document.createDocumentFragment();
     const draw = (x, cls) => {
-      if (!x.range || x.note.b) return;
+      if (!x.range || x.note.b || hiddenEl(x.range)) return;
       for (const L of lineBoxes(x.range)) {
         const d = document.createElement('div'); d.className = cls;
         d.style.cssText = `left:${L.l - br.left}px;top:${L.t - br.top}px;width:${L.r - L.l}px;height:${L.b - L.t}px`;
@@ -342,7 +344,8 @@
     }
     const br = body.getBoundingClientRect();
     const items = [...cards.values()].map((c) => {
-      const r = c.range && c.range.getClientRects()[0];
+      const h = c.range && hiddenEl(c.range), fold = h && h.closest('details:not([open])');
+      const r = h ? fold && fold.querySelector('summary').getBoundingClientRect() : c.range && c.range.getClientRects()[0];
       return { c, y: r ? r.top - br.top : (c.note.y || 0) };
     }).sort((a, b) => a.y - b.y);
     let floor = -Infinity;
@@ -357,6 +360,7 @@
   }
   new ResizeObserver(() => layout()).observe(body);
   addEventListener('resize', layout);
+  document.addEventListener('toggle', layout, true); // a fold opening or closing moves text
   document.fonts && document.fonts.ready.then(layout);
 
   // Click: on a note's text or block -> bring its card forward; on a highlight -> bar to turn it
