@@ -21,11 +21,14 @@ skill.
 - A number that was only estimated is never shown as a measured result.
 - No superlative ("the most distant", "the largest") unless the data was checked for it.
 - A number that supports no message of its page or section goes.
-- A specific detail stays only when it adds something to the claim. One that adds nothing (a
-  scale's step size, a data-quality count, a sensor's frame rate) is one more fact to verify, and
-  some turn out wrong: "rastreamento a 30 quadros por segundo" was cut when the spec showed the
-  rate varies with each video. Cutting is not a reason to go generic: a precise fact that carries
-  the message ("caiu em todas as 28 partidas") beats a vague one ("caiu na maioria").
+- A specific detail stays only when it adds something to the claim around it. One that adds
+  nothing is one more fact to verify, and some turn out wrong: in a report on a data
+  partnership, "rastreamento a 30 quadros por segundo" added nothing to the description of the
+  data and was wrong (the rate varies with each video), and "sem valores ausentes em passador e
+  recebedor" added nothing to a sentence about how many matches were processed. The same kind
+  of detail belongs where it is the point (a frame rate in a methods section that depends on
+  it). Cutting is not a reason to go generic: a precise fact that carries the message ("caiu
+  em todas as 28 partidas") beats a vague one ("caiu na maioria").
 - Implementation detail appears only when it changes the message (a whole slide showing the
   4-line diff of a fix was cut).
 - Recommendations carry their numeric evidence and the caveats the data shows.
