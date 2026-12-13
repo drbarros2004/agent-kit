@@ -11,6 +11,10 @@ of them; "Slides" adds the rules for slide decks. The project's own rules (its C
 over these when they conflict. To break one of these rules, propose it, say why, and wait for a
 yes before doing it.
 
+The examples in these rules come from other projects and only illustrate them. Never bring
+them up with the user ("como no exemplo das 28 partidas"): when a change needs explaining,
+state the rule itself, and only if the explanation is needed.
+
 After writing or editing prose, ask the user whether they want a pass with the `humanizer`
 skill.
 
