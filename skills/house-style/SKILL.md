@@ -100,7 +100,8 @@ adds weight to a sentence without adding a fact.
 - The text talks about its subject, not about itself: no "a tabela abaixo compara", "esta seção
   está organizada por…", "estes números foram gerados a partir de…". A talk's script is exempt:
   pointing at the screen is natural when speaking. So is a study material's section on its
-  sources and what it left out.
+  sources and what it left out. So is a report, especially a formal one: a section may open
+  with a sentence saying what it covers ("Nesta seção, são resumidos os trabalhos…").
 
 ## Charts and figures
 
