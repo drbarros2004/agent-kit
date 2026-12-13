@@ -54,6 +54,8 @@ skill.
 - No title-like fragment closed with a period and followed by the explanation, bold or not
   ("Como fazer isso. Isso é feito através de…", "**Nested-loop.** Inscrição é relida…"). Write
   the sentence, or make the fragment a real heading.
+- No empty section: a section with subsections opens with a short text on the section as a
+  whole, never its heading followed directly by the first subsection's.
 - No telegraphic colon lists ("Heap: metade do arquivo. Hash: o bucket.").
 - No "·" as an item separator.
 - Normal font for text; monospace only for literal identifiers (field names, code).
