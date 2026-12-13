@@ -105,7 +105,12 @@ wins over these.
   `<pre class="language-text">` for logs or plain output, and `<pre class="diff">` for
   before/after snippets whose lines start with `+`/`-`. Write the code as plain escaped
   text: a `<pre>` with markup inside is left exactly as written. Long lines scroll
-  sideways instead of wrapping.
+  sideways instead of wrapping. Text is set in Source Serif 4 (optical sizes) and code in
+  JetBrains Mono with ligatures, both inlined at build time (one-off `npm install
+  @fontsource-variable/source-serif-4 @fontsource-variable/jetbrains-mono` in the skill
+  directory; without them the page falls back to Georgia and the system monospace).
+- Set the spec's `"lang"` (e.g. `"pt"`) when the page is not in English: it sets
+  `<html lang>` and the table-of-contents and quiz labels.
 - The page has a light and a dark theme (it follows the OS, with a switch in the corner).
   In hand-written SVG and diagrams, take colors from the CSS tokens (`var(--fg)`,
   `var(--muted)`, `var(--accent)`, `var(--border)`, `var(--surface)`) instead of literal

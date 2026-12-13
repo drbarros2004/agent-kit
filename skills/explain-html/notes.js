@@ -47,6 +47,7 @@
   .nt-gap { pointer-events: none; }
   .nt-card.lost .nt-q { text-decoration: line-through; }
   .nt-card.lost .nt-q::before { content: 'trecho não encontrado · '; font-style: normal; display: inline-block; }
+  body.nt-gutter:not(.nt-hidden) { padding-right: 48px; }
   .nt-ico { width: 14px; height: 14px; display: block; }
   .nt-badge { position: absolute; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; padding: 0; display: grid; place-items: center;
     border: 1px solid color-mix(in srgb, var(--nt-tint) 45%, var(--border)); background: color-mix(in srgb, var(--nt-tint) 12%, var(--surface)); color: var(--nt-ink); }
@@ -293,12 +294,14 @@
     }
     return lines;
   }
+  // Text inside a closed <details> still reports its old boxes: treat it as off the page.
+  const hiddenEl = (r) => { const n = r.startContainer, e = n.nodeType === 1 ? n : n.parentElement; return e && e.checkVisibility && !e.checkVisibility() ? e : null; };
   function paintHL() {
     hls.textContent = '';
     if (body.classList.contains('nt-hidden')) return;
     const br = body.getBoundingClientRect(), frag = document.createDocumentFragment();
     const draw = (x, cls) => {
-      if (!x.range || x.note.b) return;
+      if (!x.range || x.note.b || hiddenEl(x.range)) return;
       for (const L of lineBoxes(x.range)) {
         const d = document.createElement('div'); d.className = cls;
         d.style.cssText = `left:${L.l - br.left}px;top:${L.t - br.top}px;width:${L.r - L.l}px;height:${L.b - L.t}px`;
@@ -322,6 +325,7 @@
   function layout() {
     const br0 = body.getBoundingClientRect(), room = document.documentElement.clientWidth - br0.right;
     wide = room >= 240;
+    body.classList.toggle('nt-gutter', !wide && cards.size > 0); // room for the badges beside the text
     const W = Math.min(320, room - 24);
     for (const c of cards.values()) { // pass 1: sizes and gaps, which move the text
       const show = wide || c.open || c.editing, blk = !wide && show && c.range && blockOf(c.range);
@@ -342,12 +346,15 @@
     }
     const br = body.getBoundingClientRect();
     const items = [...cards.values()].map((c) => {
-      const r = c.range && c.range.getClientRects()[0];
+      const h = c.range && hiddenEl(c.range), fold = h && h.closest('details:not([open])');
+      const r = h ? fold && fold.querySelector('summary').getBoundingClientRect() : c.range && c.range.getClientRects()[0];
       return { c, y: r ? r.top - br.top : (c.note.y || 0) };
     }).sort((a, b) => a.y - b.y);
+    // badge 12px past the text's right edge, but never past the window's edge
+    const bx = Math.min(br.width - parseFloat(getComputedStyle(body).paddingRight) + 12, document.documentElement.clientWidth - br.left - 28);
     let floor = -Infinity;
     for (const { c, y } of items) { // pass 2: vertical positions
-      c.badge.style.left = (br.width - 30) + 'px'; c.badge.style.top = (y - 1) + 'px';
+      c.badge.style.left = bx + 'px'; c.badge.style.top = (y - 1) + 'px';
       if (c.el.style.display === 'none') continue;
       const top = wide ? Math.max(y - 6, floor + 8) : c.gap ? c.gap.offsetTop + 8 : y + 26;
       c.el.style.top = top + 'px';
@@ -357,6 +364,7 @@
   }
   new ResizeObserver(() => layout()).observe(body);
   addEventListener('resize', layout);
+  document.addEventListener('toggle', layout, true); // a fold opening or closing moves text
   document.fonts && document.fonts.ready.then(layout);
 
   // Click: on a note's text or block -> bring its card forward; on a highlight -> bar to turn it
