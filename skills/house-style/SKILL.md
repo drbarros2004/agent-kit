@@ -15,9 +15,6 @@ The examples in these rules come from other projects and only illustrate them. N
 them up with the user ("como no exemplo das 28 partidas"): when a change needs explaining,
 state the rule itself, and only if the explanation is needed.
 
-After writing or editing prose, ask the user whether they want a pass with the `humanizer`
-skill.
-
 ## Content and evidence
 
 - Every number has a source in the project's data. Never add a numeric example the data does not
