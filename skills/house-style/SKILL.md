@@ -63,9 +63,8 @@ state the rule itself, and only if the explanation is needed.
 - No title-like fragment closed with a period and followed by the explanation, bold or not
   ("Como fazer isso. Isso é feito através de…", "**Nested-loop.** Inscrição é relida…"). Write
   the sentence, or make the fragment a real heading.
-- No empty section: a numbered, named section with subsections ("4. Resultados", then "4.1 …")
-  opens with a short text on the section as a whole, never its heading followed directly by
-  4.1. A plain title over a numbered list ("RESULTADOS", then "1. …") needs no opening text.
+- No empty section: a section with subsections opens with a short text on the section as a
+  whole, never its heading followed directly by the first subsection's.
 - No telegraphic colon lists ("Heap: metade do arquivo. Hash: o bucket.").
 - No "·" as an item separator.
 - Normal font for text; monospace only for literal identifiers (field names, code).
@@ -110,9 +109,8 @@ adds weight to a sentence without adding a fact.
 - The text talks about its subject, not about itself: no "a tabela abaixo compara", "esta seção
   está organizada por…", "estes números foram gerados a partir de…". A talk's script is exempt:
   pointing at the screen is natural when speaking. So is a study material's section on its
-  sources and what it left out. So is a report, especially a formal or technical one with
-  numbered subsections: a section's opening text may say what it covers ("Nesta seção, são
-  resumidos os trabalhos…").
+  sources and what it left out. So is a report, especially a formal one: a section may open
+  with a sentence saying what it covers ("Nesta seção, são resumidos os trabalhos…").
 
 ## Charts and figures
 
