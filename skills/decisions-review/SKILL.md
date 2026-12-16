@@ -61,7 +61,9 @@ Spawn a **fresh** sub-agent with the approved prompt and nothing else. Use a fre
 
 ## 5. Discuss
 
-Bring the result back in the user's language, in plain prose. Lead with the findings that need attention (conflicts, then unclear, then gaps), each with its decision written out in full and the reviewer's citation; the user should never have to look up a number. Close with one line naming what the reviewer found consistent or unsupported.
+Bring the result back in the user's language. Lead with the findings that need attention (conflicts, then unclear, then gaps), each with its decision written out in full and the reviewer's citation; the user should never have to look up a number. Close with one line naming what the reviewer found consistent or unsupported.
+
+Use the chat's markdown so each finding reads at a glance: the decision as a `>` blockquote, the verdict in bold, the source passage as its own blockquote under a linked citation (`file:line` or URL), then the reviewer's point in a sentence or two.
 
 Then go through the findings with the user. For each, say whether it holds, with evidence, and keep the reviewer's claim and your view apart: the verdicts are the reviewer's and the decisions are the user's. Ask which decisions to reopen; for those, offer the `grilling` skill scoped to just them.
 
