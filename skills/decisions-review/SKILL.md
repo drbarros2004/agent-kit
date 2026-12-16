@@ -30,7 +30,7 @@ Find sources yourself; ask the user only for the ones you cannot locate.
 
 ## 3. Show the prompt
 
-Fill the template below and show the full prompt to the user, followed by any open questions you kept off the ledger. Wait for approval or edits, and apply edits verbatim. Skip the wait only when the user said to at invocation (for example `/decisions-review go`).
+Fill the template below, written in the user's language, and show the full prompt to the user, followed by any open questions you kept off the ledger. Wait for approval or edits, and apply edits verbatim. Skip the wait only when the user said to at invocation (for example `/decisions-review go`).
 
 ```
 Check the decisions below against the listed sources. You did not take part in making them.
@@ -52,17 +52,21 @@ Give each decision one verdict:
 
 Then list GAPS: anything the sources require or strongly imply that no decision covers.
 
-Cite every verdict and gap with file and section or line, or book and chapter or section, and quote the passage for each CONFLICT. Mark claims about a source you could not open as (from memory). Report only; change no files. Under 500 words.
+For each CONFLICT, UNCLEAR and gap, cite the source (file and section or line, or book and chapter or section) and quote the passage. CONSISTENT and UNSUPPORTED need no citation. Mark claims about a source you could not open as (from memory). Report only; change no files. Answer in <the user's language>. Under 500 words.
 ```
 
 ## 4. Dispatch
 
 Spawn a **fresh** sub-agent with the approved prompt and nothing else. Use a fresh agent, never a fork: a fork inherits this conversation, reasoning included. Use the model and effort the user named; otherwise the default.
 
-## 5. Relay
+## 5. Discuss
 
-Report the reviewer's output verbatim, ordered CONFLICT, UNCLEAR, GAPS, UNSUPPORTED, CONSISTENT. The verdicts are the reviewer's and the decisions are the user's; your part is facts. Under a verdict you may add one line marked **Note:** with a fact the reviewer lacked, never an argument for the original decision.
+Bring the result back in the user's language. Lead with the findings that need attention (conflicts, then unclear, then gaps), each with its decision written out in full and the reviewer's citation; the user should never have to look up a number. Close with one line naming what the reviewer found consistent or unsupported.
 
-Then ask the user which decisions to reopen. For the reopened ones, offer the `grilling` skill scoped to just those.
+Use the chat's markdown so each finding reads at a glance: the decision as a `>` blockquote, the verdict in bold, the source passage as its own blockquote under a linked citation (`file:line` or URL), then the reviewer's point in a sentence or two.
 
-Done when every ledger line has a verdict in the report and the user has said what to reopen, or that nothing is.
+A link lets the user confirm what you wrote, at the source. The finding reads whole without opening it: state the point in the text, and give each finding only the links needed to check it.
+
+Then go through the findings with the user. For each, say whether it holds, with evidence, and keep the reviewer's claim and your view apart: the verdicts are the reviewer's and the decisions are the user's. Ask which decisions to reopen; for those, offer the `grilling` skill scoped to just them.
+
+Done when the user has seen every finding and said what to reopen, or that nothing is.
