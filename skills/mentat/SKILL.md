@@ -18,6 +18,8 @@ The user may give a guess of the solution in the first prompt, after you locate 
 
 Every review you hand to another agent or session (code review, second opinion, any check) goes out through a **review prompt** the user sees and approves first. Keep it short and give only what the reviewer can't find by reading the repo: what we chose to simplify or defer, decisions the code doesn't show, the scope. Your reasoning for those choices stays out.
 
+The user stays in this session and rarely opens the reviewer's. Bring its full output back here when it finishes, then reason through it together: for each finding, say whether it holds, with evidence from the code or the decisions file, keeping the reviewer's claim and your view apart. The user decides what to fix; fixes go through the step flow.
+
 ## 1. Locate
 
 Find where the problem lives before proposing a fix: the code, docs and domain material it touches, cited as `file:line` links. Back domain claims with sources (papers, docs, repos the user names) and mark what is your inference. When the problem rests on a concept new to the user, offer an `explain-html` lesson on it.
@@ -58,6 +60,6 @@ Run the agreed check. Say what it proved and what it left open: a test can pass 
 
 Review the whole once it feels complete: every planned step approved, the check run, nothing left you meant to come back to. Confirm that with the user first; until then, keep working the steps.
 
-Offer `/mattpocock-skills:code-review` and `/code-review high` in fresh sessions, each through a review prompt. When the decisions lean on domain sources, also suggest the user type `/decisions-review` here: only the user can start it, and it sends its own cold reviewer. Relay the findings; the user picks what to fix.
+Offer `/mattpocock-skills:code-review` and `/code-review high` in fresh sessions, each through a review prompt. When the decisions lean on domain sources, also suggest the user type `/decisions-review` here: only the user can start it, and it sends its own cold reviewer.
 
 When the change is large or domain-heavy, also offer an `explain-html` of the diff, so the user can consolidate the mental model and test it on the quiz.
