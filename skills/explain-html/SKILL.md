@@ -162,7 +162,16 @@ wins over these.
 To read the user's notes later, use `ArtifactData` `list` on collection `notes`. Each doc is
 `{q: quoted text, pre/suf: up to 32 chars of page text before/after it, n: which occurrence
 of q, y: px from body top when made, text: the note (raw, LaTeX unrendered), t: timestamp, h: 1 for a highlight (no text),
-b: 1 when it marks a whole block (q is then the block's text)}`.
+b: 1 when it marks a whole block (q is then the block's text), re: Claude's answer (raw, same LaTeX
+as the note)}`.
+
+### Answering notes in the page
+
+A note with `text` and no `re` has not been answered. When the user asks for the answer in the
+page, write it to that note's `re` field with a merging update, and change no other field. The
+page shows it under the note, labelled "Claude", without a reload. It is plain text with line breaks and
+LaTeX (no Markdown), in a card about 300px wide, so keep it to a few short sentences and leave
+the long version for the chat. To follow up, the user edits their own note; rewrite `re` then.
 
 ### When the explanation changes
 

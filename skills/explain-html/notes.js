@@ -36,14 +36,19 @@
   .nt-card .nt-x.arm { background: var(--bad-border, #d1242f); color: #fff; }
   .nt-view { cursor: text; min-height: 1.2em; overflow-wrap: anywhere; }
   .nt-view:empty::before { content: 'Clique para escrever'; color: var(--muted); }
-  .nt-view .katex, .nt-prev .katex { font-size: 1.08em; }
-  .nt-view .katex-display, .nt-prev .katex-display { margin: .4em 0; overflow-x: auto; overflow-y: hidden; }
+  .nt-view .katex, .nt-prev .katex, .nt-re .katex { font-size: 1.08em; }
+  .nt-view .katex-display, .nt-prev .katex-display, .nt-re .katex-display { margin: .4em 0; overflow-x: auto; overflow-y: hidden; }
   .nt-card textarea { width: 100%; box-sizing: border-box; min-height: 64px; resize: none; overflow: hidden; font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
     background: var(--surface); color: var(--fg); border: 1px solid var(--border); border-radius: 5px; padding: 6px 8px; }
   .nt-card textarea:focus { outline: 2px solid color-mix(in srgb, var(--nt-ink) 60%, transparent); outline-offset: 0; border-color: transparent; }
   .nt-prev { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--border); overflow-wrap: anywhere; }
   .nt-prev:empty { display: none; }
   .nt-hint { font-size: 11px; color: var(--muted); margin-top: 5px; }
+  /* Claude's answer to a note, written into the note's re field from outside the page. Read-only here. */
+  .nt-re { margin-top: 9px; padding: 1px 0 1px 9px; border-left: 2px solid var(--nt-ink); overflow-wrap: anywhere; cursor: auto; }
+  .nt-re:empty { display: none; }
+  .nt-re::before { content: 'Claude'; display: block; font: 600 11px/1.6 system-ui, sans-serif; color: var(--nt-ink); }
+  .nt-badge.re::after { content: ''; position: absolute; right: -2px; top: -2px; width: 8px; height: 8px; border-radius: 50%; background: var(--nt-ink); box-shadow: 0 0 0 2px var(--bg); }
   .nt-gap { pointer-events: none; }
   .nt-card.lost .nt-q { text-decoration: line-through; }
   .nt-card.lost .nt-q::before { content: 'trecho não encontrado · '; font-style: normal; display: inline-block; }
@@ -86,7 +91,7 @@
   const toggle = document.createElement('button'); toggle.className = 'nt-toggle'; toggle.type = 'button'; body.appendChild(toggle);
   const ours = (n) => n && (n.closest ? n : n.parentElement)?.closest('.nt-hls,.nt-layer,.nt-bar,.nt-toggle,.nt-gap,script,style,.theme-toggle');
 
-  let notes = [];             // [{id, q, n, pre, suf, y, text, t, h?: highlight only, b?: whole block}]
+  let notes = [];             // [{id, q, n, pre, suf, y, text, t, h?: highlight only, b?: whole block, re?: Claude's answer}]
   const cards = new Map();    // note id -> {el, range, at, blk, ...}
   const marks = new Map();    // highlight id -> {note, range, at, blk}
   const blkEls = new Set();   // blocks currently carrying a note/highlight class
@@ -177,8 +182,8 @@
   // --- cards
   function makeCard(note) {
     const el = document.createElement('div'); el.className = 'nt-card';
-    el.innerHTML = '<div class="nt-q"></div><button class="nt-x" type="button" title="Apagar (clique duas vezes)">✕</button><div class="nt-view" tabindex="0"></div>';
-    const c = { el, note, view: el.querySelector('.nt-view'), editing: false };
+    el.innerHTML = '<div class="nt-q"></div><button class="nt-x" type="button" title="Apagar (clique duas vezes)">✕</button><div class="nt-view" tabindex="0"></div><div class="nt-re"></div>';
+    const c = { el, note, view: el.querySelector('.nt-view'), re: el.querySelector('.nt-re'), editing: false };
     const x = el.querySelector('.nt-x'); let armT = 0;
     x.onclick = () => {
       if (x.classList.contains('arm')) { clearTimeout(armT); remove(note.id); return; }
@@ -220,7 +225,7 @@
       if (e.key === 'Escape') { e.preventDefault(); done(false); }
     };
     ta.onblur = () => done(true);
-    c.view.style.display = 'none'; c.el.append(ta, prev, hint);
+    c.view.style.display = 'none'; c.view.after(ta, prev, hint);
     layout(); ta.oninput(); ta.focus(); // layout first: on narrow screens the card is hidden until then, and a hidden textarea can't be sized or focused
   }
 
@@ -246,6 +251,8 @@
       if (!c) { c = makeCard(note); cards.set(note.id, c); }
       else if (!c.editing && c.note.text !== note.text) { c.view.innerHTML = renderText(note.text || ''); }
       if (!c.editing) c.note = note;
+      const re = renderText(note.re || '');
+      if (c.reHtml !== re) { c.re.innerHTML = c.reHtml = re; c.badge.classList.toggle('re', !!re); c.badge.setAttribute('aria-label', re ? 'Abrir nota com resposta' : 'Abrir nota'); }
       c.at = at;
       c.range = at && rangeAt(ix, at);
       // The quote as the reader sees it: q also holds KaTeX's hidden copies of each formula.
