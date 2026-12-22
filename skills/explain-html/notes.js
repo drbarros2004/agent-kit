@@ -30,20 +30,30 @@
     background: color-mix(in srgb, var(--nt-tint) 7%, var(--surface)); border: 1px solid color-mix(in srgb, var(--nt-tint) 30%, var(--border));
     border-radius: 8px; padding: 9px 12px 10px; box-shadow: 0 1px 2px var(--nt-sh), 0 4px 14px var(--nt-sh); transition: top .15s, box-shadow .15s; }
   .nt-card.on { border-color: var(--nt-ink); }
-  .nt-card .nt-q { font: italic 12px/1.4 Georgia, serif; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0 24px 5px 0; }
-  .nt-card .nt-x { position: absolute; top: 6px; right: 6px; border: 0; background: none; color: var(--muted); cursor: pointer; font: 12px system-ui; padding: 2px 6px; border-radius: 4px; }
-  .nt-card .nt-x:hover { color: var(--fg); background: var(--hover); }
+  .nt-card .nt-q { font: italic 12px/1.4 Georgia, serif; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0 46px 5px 0; }
+  .nt-card .nt-ok { right: 28px; }
+  .nt-card .nt-x, .nt-card .nt-ok { position: absolute; top: 6px; border: 0; background: none; color: var(--muted); cursor: pointer; font: 12px system-ui; padding: 2px 6px; border-radius: 4px; }
+  .nt-card .nt-x { right: 6px; }
+  .nt-card .nt-x:hover, .nt-card .nt-ok:hover { color: var(--fg); background: var(--hover); }
   .nt-card .nt-x.arm { background: var(--bad-border, #d1242f); color: #fff; }
   .nt-view { cursor: text; min-height: 1.2em; overflow-wrap: anywhere; }
   .nt-view:empty::before { content: 'Clique para escrever'; color: var(--muted); }
-  .nt-view .katex, .nt-prev .katex { font-size: 1.08em; }
-  .nt-view .katex-display, .nt-prev .katex-display { margin: .4em 0; overflow-x: auto; overflow-y: hidden; }
+  .nt-view .katex, .nt-prev .katex, .nt-re .katex { font-size: 1.08em; }
+  .nt-view .katex-display, .nt-prev .katex-display, .nt-re .katex-display { margin: .4em 0; overflow-x: auto; overflow-y: hidden; }
   .nt-card textarea { width: 100%; box-sizing: border-box; min-height: 64px; resize: none; overflow: hidden; font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
     background: var(--surface); color: var(--fg); border: 1px solid var(--border); border-radius: 5px; padding: 6px 8px; }
   .nt-card textarea:focus { outline: 2px solid color-mix(in srgb, var(--nt-ink) 60%, transparent); outline-offset: 0; border-color: transparent; }
   .nt-prev { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--border); overflow-wrap: anywhere; }
   .nt-prev:empty { display: none; }
   .nt-hint { font-size: 11px; color: var(--muted); margin-top: 5px; }
+  /* Claude's answer to a note, written into the note's re field from outside the page. Read-only here. */
+  .nt-re { margin-top: 9px; padding: 1px 0 1px 9px; border-left: 2px solid var(--nt-ink); overflow-wrap: anywhere; cursor: auto; }
+  .nt-re:empty { display: none; }
+  .nt-re::before { content: 'Claude'; display: block; font: 600 11px/1.6 system-ui, sans-serif; color: var(--nt-ink); }
+  .nt-badge.re::after { content: ''; position: absolute; right: -2px; top: -2px; width: 8px; height: 8px; border-radius: 50%; background: var(--nt-ink); box-shadow: 0 0 0 2px var(--bg); }
+  /* A closed note keeps its card or badge, dimmed, and marks its text only while the card is active. */
+  .nt-card.done:not(.on), .nt-badge.done[aria-expanded="false"] { opacity: .55; }
+  .nt-card.done .nt-ok { color: var(--nt-ink); font-weight: 700; }
   .nt-gap { pointer-events: none; }
   .nt-card.lost .nt-q { text-decoration: line-through; }
   .nt-card.lost .nt-q::before { content: 'trecho não encontrado · '; font-style: normal; display: inline-block; }
@@ -64,7 +74,7 @@
   .nt-toggle { position: fixed; left: 12px; bottom: 12px; z-index: 70; font: 12.5px system-ui; padding: 6px 10px; border-radius: 999px; cursor: pointer;
     display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); box-shadow: 0 2px 8px var(--nt-sh); }
   .nt-toggle:hover { color: var(--fg); }
-  .nt-view:focus-visible, .nt-badge:focus-visible, .nt-bar button:focus-visible, .nt-toggle:focus-visible, .nt-x:focus-visible { outline: 2px solid var(--nt-ink); outline-offset: 2px; }
+  .nt-view:focus-visible, .nt-badge:focus-visible, .nt-bar button:focus-visible, .nt-toggle:focus-visible, .nt-x:focus-visible, .nt-ok:focus-visible { outline: 2px solid var(--nt-ink); outline-offset: 2px; }
   body.nt-hidden .nt-layer, body.nt-hidden .nt-gap, body.nt-hidden .nt-hls { display: none; }
   @media (prefers-reduced-motion: reduce) { .nt-card { transition: none; } .nt-bar { animation: none; } }
   @media print { .nt-bar, .nt-toggle, .nt-badge, .nt-gap { display: none; } }`;
@@ -86,7 +96,7 @@
   const toggle = document.createElement('button'); toggle.className = 'nt-toggle'; toggle.type = 'button'; body.appendChild(toggle);
   const ours = (n) => n && (n.closest ? n : n.parentElement)?.closest('.nt-hls,.nt-layer,.nt-bar,.nt-toggle,.nt-gap,script,style,.theme-toggle');
 
-  let notes = [];             // [{id, q, n, pre, suf, y, text, t, h?: highlight only, b?: whole block}]
+  let notes = [];             // [{id, q, n, pre, suf, y, text, t, h?: highlight only, b?: whole block, re?: Claude's answer, d?: closed}]
   const cards = new Map();    // note id -> {el, range, at, blk, ...}
   const marks = new Map();    // highlight id -> {note, range, at, blk}
   const blkEls = new Set();   // blocks currently carrying a note/highlight class
@@ -177,12 +187,16 @@
   // --- cards
   function makeCard(note) {
     const el = document.createElement('div'); el.className = 'nt-card';
-    el.innerHTML = '<div class="nt-q"></div><button class="nt-x" type="button" title="Apagar (clique duas vezes)">✕</button><div class="nt-view" tabindex="0"></div>';
-    const c = { el, note, view: el.querySelector('.nt-view'), editing: false };
+    el.innerHTML = '<div class="nt-q"></div><button class="nt-ok" type="button">✓</button><button class="nt-x" type="button" title="Apagar (clique duas vezes)">✕</button><div class="nt-view" tabindex="0"></div><div class="nt-re"></div>';
+    const c = { el, note, view: el.querySelector('.nt-view'), re: el.querySelector('.nt-re'), ok: el.querySelector('.nt-ok'), editing: false };
     const x = el.querySelector('.nt-x'); let armT = 0;
     x.onclick = () => {
       if (x.classList.contains('arm')) { clearTimeout(armT); remove(note.id); return; }
       x.classList.add('arm'); x.textContent = 'Apagar?'; armT = setTimeout(() => { x.classList.remove('arm'); x.textContent = '✕'; }, 3000);
+    };
+    c.ok.onclick = () => {
+      if (String(c.note.id).startsWith('tmp')) return; // not stored yet
+      const d = c.note.d ? 0 : 1; c.note.d = d; store.update(c.note.id, { d }); render();
     };
     c.view.onclick = () => edit(c);
     c.view.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); edit(c); } };
@@ -220,7 +234,7 @@
       if (e.key === 'Escape') { e.preventDefault(); done(false); }
     };
     ta.onblur = () => done(true);
-    c.view.style.display = 'none'; c.el.append(ta, prev, hint);
+    c.view.style.display = 'none'; c.view.after(ta, prev, hint);
     layout(); ta.oninput(); ta.focus(); // layout first: on narrow screens the card is hidden until then, and a hidden textarea can't be sized or focused
   }
 
@@ -246,11 +260,16 @@
       if (!c) { c = makeCard(note); cards.set(note.id, c); }
       else if (!c.editing && c.note.text !== note.text) { c.view.innerHTML = renderText(note.text || ''); }
       if (!c.editing) c.note = note;
+      const re = renderText(note.re || '');
+      if (c.reHtml !== re) { c.re.innerHTML = c.reHtml = re; c.badge.classList.toggle('re', !!re); c.badge.setAttribute('aria-label', re ? 'Abrir nota com resposta' : 'Abrir nota'); }
       c.at = at;
       c.range = at && rangeAt(ix, at);
       // The quote as the reader sees it: q also holds KaTeX's hidden copies of each formula.
       c.el.querySelector('.nt-q').textContent = '“' + ((c.range && texText(c.range)) ?? c.note.q).trim().replace(/\s+/g, ' ') + '”';
-      c.blk = c.note.b && c.range ? tag(blkOfRange(c.range), 'nt-b-note') : null;
+      const done = !!c.note.d;
+      c.el.classList.toggle('done', done); c.badge.classList.toggle('done', done);
+      c.ok.title = done ? 'Reabrir' : 'Concluir'; c.ok.setAttribute('aria-label', c.ok.title + ' nota'); c.ok.setAttribute('aria-pressed', done);
+      c.blk = c.note.b && c.range && !done ? tag(blkOfRange(c.range), 'nt-b-note') : null;
       c.el.classList.toggle('lost', !at);
       if (at) heal(c.note, anchorAt(ix.full, ...at), c);
     }
@@ -308,7 +327,7 @@
         frag.append(d);
       }
     };
-    for (const [id, c] of cards) draw(c, id === active ? 'nt-n on' : 'nt-n');
+    for (const [id, c] of cards) if (!c.note.d || id === active) draw(c, id === active ? 'nt-n on' : 'nt-n');
     for (const m of marks.values()) draw(m, 'nt-m');
     hls.append(frag);
   }
@@ -380,7 +399,7 @@
       : document.caretPositionFromPoint && (() => { const cp = document.caretPositionFromPoint(e.clientX, e.clientY); if (!cp) return null; const r = document.createRange(); r.setStart(cp.offsetNode, cp.offset); return r; })();
     const inText = (x) => p && x.range && !x.note.b && x.range.isPointInRange(p.startContainer, p.startOffset);
     const pt = { left: e.clientX, right: e.clientX, top: e.clientY - 12, bottom: e.clientY + 12 };
-    for (const [id, c] of cards) if (inText(c)) return openCard(id);
+    for (const [id, c] of cards) if (!c.note.d && inText(c)) return openCard(id);
     for (const [id, m] of marks) if (inText(m)) return showBar({ mode: 'mark', id }, pt);
     for (const [id, c] of cards) if (c.blk && c.blk.contains(e.target)) return openCard(id);
     for (const [id, m] of marks) if (m.blk && m.blk.contains(e.target)) return showBar({ mode: 'mark', id }, pt);
@@ -423,7 +442,7 @@
   let ctx = null; // {mode: 'sel', range} | {mode: 'blk', el} | {mode: 'mark', id}
   // Priority: a note beats a highlight. Highlighting over a note is not offered; a note over a
   // highlight absorbs it.
-  const notesIn = (span, el) => [...cards.values()].some((c) => (el ? c.blk === el : !c.note.b && c.at && c.at[0] < span[1] && c.at[1] > span[0]));
+  const notesIn = (span, el) => [...cards.values()].some((c) => !c.note.d && (el ? c.blk === el : !c.note.b && c.at && c.at[0] < span[1] && c.at[1] > span[0]));
   function showBar(next, r) {
     ctx = next;
     bar.className = 'nt-bar ' + next.mode;
